@@ -1,0 +1,2305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HENKATEN BOARD - TV DISPLAY</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- GOOGLE FONTS -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Roboto+Condensed:wght@400;600;700&family=Roboto:wght@300;400;500;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/idb-keyval@6/dist/umd.js"></script>
+
+<style>
+:root {
+    --green-primary: #729E3F;
+    --green-secondary: #2E7D32;
+    --orange-primary: #ff8000;
+    --orange-soft: #ff8400;
+    --green-light: #A4C814;
+    --white: #FFFFFF;
+    --text-gray: #2E2E2E;
+    --navy-accent: #1F3C88;
+    --blue-light: #4A90E2;
+}
+
+body {
+    margin: 0;
+    font-family: 'Roboto', Arial, Helvetica, sans-serif;
+    background: #f5f5f5;
+    height: 100vh;
+    overflow: hidden;
+    color: var(--text-gray);
+}
+
+/* ===== HIDE LOGIN & ADMIN ===== */
+.login-screen, .admin-badge, .data-export-import, .report-controls, 
+.report-buttons, .file-input-custom, .upload-logo-btn, .tambah-log-btn,
+.delete-log-btn, .report-action-btn, .modal-overlay,
+.log-input-area, .input-kehadiran-box {
+    display: none !important;
+}
+
+/* SCROLL CONTROLS - TAMPILKAN DI TV */
+.scroll-controls {
+    display: flex !important;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    flex-direction: column;
+    gap: 5px;
+    z-index: 100;
+}
+
+/* ===== STATUS LIGHTS ===== */
+.status-lights-container {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    display: flex;
+    gap: 4px;
+    z-index: 10;
+    flex-wrap: wrap;
+    max-width: calc(100% - 16px);
+}
+
+.status-light {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.3);
+    box-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+    flex-shrink: 0;
+}
+
+.light-man { background-color: #e74c3c; }
+.light-material { background-color: #ff8f1f; }
+.light-machine { background-color: #1F3C88; }
+.light-method { background-color: #729E3F; }
+
+/* ===== MACHINE BOX - TANPA DROPDOWN ===== */
+.box.machine-box {
+    padding: 10px;
+    padding-top: 35px !important;
+    font-size: 13px;
+    border: 1px solid var(--green-light);
+    border-radius: 8px;
+    background: var(--white);
+    position: relative;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+}
+
+.box.machine-box h4 {
+    font-size: 13px;
+    margin-bottom: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+    font-family: 'Roboto Condensed', sans-serif;
+    font-weight: 600;
+    color: var(--text-gray);
+}
+
+/* ===== STATUS DROPDOWN - HILANG TOTAL ===== */
+.box.machine-box .status-select-second,
+.box.machine-box select,
+#status-select-second,
+.status-select-second {
+    display: none !important;
+}
+
+/* ===== RECTANGLE UPLOAD - TANPA BORDER DASHED ===== */
+.rectangle-upload {
+    width: 100%;
+    height: 90px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #f8f9fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    margin-top: 8px;
+}
+
+.rectangle-upload.empty::before {
+    content: "No Photo";
+    color: #999;
+    font-size: 11px;
+    font-family: 'Roboto', sans-serif;
+}
+
+.rectangle-upload img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+/* ===== CIRCLE PHOTO ===== */
+.circle-wrapper {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #ddd;
+    border: 1px solid #ccc;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.circle.empty::before {
+    content: "Photo";
+    color: #666;
+    font-family: 'Roboto', sans-serif;
+}
+
+.circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.circle.has-image {
+    border: 2px solid var(--green-primary);
+    border-style: solid !important;
+}
+
+.circle.has-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.circle.has-image .circle-name {
+    display: none;
+}
+
+.circle-name {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    text-align: center;
+    padding: 2px;
+    overflow: hidden;
+    word-break: break-word;
+    background: linear-gradient(135deg, var(--green-light), var(--green-primary));
+    border-radius: 50%;
+    color: var(--text-gray);
+    font-family: 'Roboto Condensed', sans-serif;
+    font-weight: 600;
+}
+
+.shift-a-name {
+    background: linear-gradient(135deg, var(--green-light), var(--green-primary)) !important;
+    color: var(--text-gray) !important;
+}
+
+.shift-b-name {
+    background: linear-gradient(135deg, #e3f2fd, #bbdefb) !important;
+    color: var(--navy-accent) !important;
+}
+
+/* ===== DETAILED REPORT ===== */
+.detailed-report-container {
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    border: 2px solid var(--navy-accent);
+    max-height: 500px;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+    overflow: hidden;
+    margin-bottom: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, var(--navy-accent), var(--blue-light));
+    color: var(--white);
+    padding: 8px 15px;
+    border-bottom: 2px solid var(--navy-accent);
+}
+
+.report-header h3 {
+    margin: 0;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--white);
+}
+
+.toggle-report-btn {
+    background: var(--orange-primary);
+    color: var(--white);
+    border: none;
+    border-radius: 4px;
+    width: 30px;
+    height: 25px;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ===== REPORT SCROLL CONTAINER - AUTO SCROLL ===== */
+.report-scroll-container {
+    height: 350px;
+    overflow-y: auto;
+    overflow-x: auto;
+    position: relative;
+    flex: 1;
+}
+
+.report-scroll-container::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.report-scroll-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.report-scroll-container::-webkit-scrollbar-thumb {
+    background: var(--green-primary);
+    border-radius: 4px;
+}
+
+/* ===== REPORT TABLE ===== */
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Roboto', sans-serif;
+    font-size: 11px;
+    min-width: 1200px;
+}
+
+.report-table th {
+    background: var(--green-secondary);
+    color: var(--white);
+    padding: 10px 8px;
+    text-align: left;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    font-family: 'Roboto Condensed', sans-serif;
+    font-weight: 700;
+    border-right: 1px solid var(--green-light);
+}
+
+.report-table td {
+    padding: 8px;
+    border-bottom: 1px solid var(--green-light);
+    border-right: 1px solid var(--green-light);
+    vertical-align: middle;
+}
+
+.report-table td:last-child {
+    border-right: none;
+}
+
+.report-table tr:nth-child(even) {
+    background: rgba(114, 158, 63, 0.05);
+}
+
+/* ===== HEADER ===== */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--green-secondary);
+    color: var(--orange-primary);
+    padding: 10px 20px;
+    height: 90px;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 1000;
+}
+
+.header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 180px;
+}
+
+.date-clock-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 6px 12px;
+    border-radius: 6px;
+}
+
+#tanggalHari {
+    padding: 6px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--green-light);
+    font-family: 'Roboto', sans-serif;
+    background: var(--white);
+    color: var(--text-gray);
+    font-size: 13px;
+    width: 130px;
+}
+
+.real-time-clock {
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: 1px;
+    min-width: 80px;
+    text-align: center;
+    background: rgba(0,0,0,0.2);
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.header-center {
+    font-size: 28px;
+    font-weight: 900;
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 1.5px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    color: var(--orange-primary);
+    text-align: center;
+    flex: 1;
+    padding: 0 20px;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    min-width: 220px;
+}
+
+/* ===== SHIFT SELECTOR ===== */
+.shift-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.shift-label {
+    color: var(--white);
+    font-weight: bold;
+    font-size: 11px;
+    font-family: 'Roboto', sans-serif;
+    text-transform: uppercase;
+}
+
+.shift-buttons {
+    display: flex;
+    gap: 5px;
+}
+
+.shift-btn {
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 2px solid var(--orange-primary);
+    background: var(--green-secondary);
+    color: var(--white);
+    font-weight: bold;
+    font-size: 12px;
+    min-width: 28px;
+    font-family: 'Roboto', sans-serif;
+    cursor: pointer;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.shift-btn.active {
+    background: var(--orange-primary);
+    color: var(--green-secondary);
+    border-color: var(--white);
+}
+
+/* ===== FACTORY SELECTOR - BISA DIPILIH ===== */
+.factory-selector {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.factory-logo-wrapper {
+    position: relative;
+    width: 50px;
+    height: 45px;
+}
+
+.factory-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 3px;
+}
+
+.factory-dropdown-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.factory-label {
+    color: var(--white);
+    font-weight: bold;
+    font-size: 11px;
+    font-family: 'Roboto', sans-serif;
+    text-transform: uppercase;
+}
+
+#factorySelect {
+    padding: 6px 10px;
+    border-radius: 4px;
+    border: none;
+    min-width: 120px;
+    font-size: 13px;
+    background: var(--white);
+    color: var(--green-secondary);
+    font-weight: bold;
+    cursor: pointer;
+    font-family: 'Roboto', sans-serif;
+    border: 1px solid var(--green-light);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* ===== MAIN LAYOUT ===== */
+.main-layout {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 20px;
+    padding: 20px;
+    height: calc(100vh - 130px);
+    overflow: hidden;
+}
+
+.left-col, .right-col {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.left-scroll-container, .right-scroll-container {
+    height: calc(100% - 40px);
+    overflow-y: hidden;
+    position: relative;
+}
+
+.left-scroll-content, .right-scroll-content {
+    position: relative;
+    transition: transform 0.1s linear;
+}
+
+/* ===== BOX STYLE ===== */
+.box {
+    background: var(--white);
+    padding: 18px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    border: 2px solid var(--green-light);
+}
+
+.report-summary-box {
+    border: 2px solid var(--navy-accent);
+    margin-bottom: 10px;
+    padding: 12px !important;
+}
+
+.report-summary-box h3 {
+    color: var(--navy-accent);
+    border-bottom: 2px solid var(--navy-accent);
+    font-size: 14px;
+    margin-bottom: 8px;
+    padding-bottom: 5px;
+    font-family: 'Orbitron', sans-serif;
+}
+
+.report-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.report-stat-item {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border-radius: 6px;
+    padding: 5px 3px;
+    text-align: center;
+    border: 1px solid var(--green-light);
+    min-height: 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.report-stat-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy-accent);
+    line-height: 1.1;
+}
+
+.report-stat-label {
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: 8px;
+    color: var(--text-gray);
+    font-weight: 600;
+    text-transform: uppercase;
+    line-height: 1.1;
+}
+
+/* ===== ATTENDANCE ===== */
+.absensi-flex {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    align-items: center;
+}
+
+.chart-wrapper {
+    position: relative;
+    width: 200px;
+    height: 200px;
+}
+
+.chart-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+#centerValue {
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--green-secondary);
+}
+
+.legend {
+    font-size: 13px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Roboto', sans-serif;
+    color: var(--text-gray);
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.green { background: var(--green-primary); }
+.red { background: #e74c3c; }
+.blue-dark { background: var(--navy-accent); }
+.blue-light { background: #5dade2; }
+.orange { background: var(--orange-primary); }
+.pink { background: #ff69b4; }
+.purple { background: #8e44ad; }
+.yellow { background: #f1c40f; }
+
+.absen-bar {
+    margin-top: 12px;
+    background: #ddd;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.absen-fill {
+    background: var(--green-primary);
+    color: var(--white);
+    font-weight: bold;
+    padding: 5px;
+    width: 0%;
+}
+
+/* ===== LOG TABLE ===== */
+.scrollBox-second {
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid var(--green-light);
+    border-radius: 6px;
+    background: var(--white);
+}
+
+.log-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    font-family: 'Roboto', sans-serif;
+}
+
+.log-table th {
+    background: var(--green-secondary);
+    color: var(--white);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 8px;
+    text-align: left;
+    border-right: 1px solid var(--green-primary);
+    font-family: 'Roboto Condensed', sans-serif;
+    font-weight: 700;
+}
+
+.log-table td {
+    border-bottom: 1px solid var(--green-light);
+    padding: 6px 8px;
+    vertical-align: top;
+    border-right: 1px solid var(--green-light);
+    color: var(--text-gray);
+}
+
+.log-table tr:nth-child(even) {
+    background: rgba(114, 158, 63, 0.05);
+}
+
+/* ===== KEY PERSONS ===== */
+.key-persons-container {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.key-persons-title {
+    background: linear-gradient(135deg, var(--orange-soft), #ffaa33);
+    color: var(--white);
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 16px;
+    margin-bottom: 15px;
+    text-align: center;
+    font-family: 'Orbitron', sans-serif;
+    border: 2px solid var(--orange-primary);
+}
+
+.key-persons-box {
+    background: linear-gradient(135deg, #00338c, #5dade2) !important;
+    border: 2px solid var(--orange-primary);
+    border-radius: 12px;
+    padding: 15px;
+    margin-top: -10px;
+}
+
+.key-persons-box .circle {
+    width: 70px !important;
+    height: 70px !important;
+    border: 3px solid var(--orange-primary) !important;
+}
+
+.key-persons-box .circle-name {
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    padding: 4px !important;
+}
+
+/* ===== MACHINE GRID ===== */
+.machine-grid-second {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+}
+
+/* ===== GROUP CONTAINER ===== */
+.group-container {
+    background: linear-gradient(135deg, var(--orange-soft), var(--white));
+    border: 2px solid var(--orange-soft);
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+    position: relative;
+    margin-top: 15px;
+}
+
+.group-title {
+    background: var(--green-secondary);
+    color: var(--white);
+    padding: 5px 20px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 14px;
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-family: 'Roboto Condensed', sans-serif;
+}
+
+/* ===== FACTORY TITLE ===== */
+.factory-title {
+    background: linear-gradient(135deg, var(--green-secondary), var(--navy-accent));
+    color: var(--white);
+    padding: 12px 25px;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 16px;
+    margin: 20px 0 15px 0;
+    text-align: center;
+    font-family: 'Orbitron', sans-serif;
+}
+
+/* ===== AUTO SCROLL INDICATOR ===== */
+.auto-scroll-indicator {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 9px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.auto-scroll-indicator.visible {
+    opacity: 1;
+}
+
+/* ===== SCROLLBAR ===== */
+.scrollbar-track {
+    position: absolute;
+    right: 2px;
+    top: 5px;
+    bottom: 5px;
+    width: 6px;
+    background: rgba(0,0,0,0.05);
+    border-radius: 3px;
+    display: none;
+    z-index: 100;
+}
+
+.scrollbar-thumb {
+    position: absolute;
+    right: 2px;
+    width: 6px;
+    background: var(--green-primary);
+    border-radius: 3px;
+    cursor: default;
+    z-index: 101;
+}
+
+/* ===== WATERMARK ===== */
+.watermark {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.12;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.watermark img {
+    width: 560px;
+}
+
+.content {
+    position: relative;
+    z-index: 1;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+    .main-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+}
+
+@media (max-width: 768px) {
+    .machine-grid-second {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- WATERMARK -->
+<div class="watermark"><img src="sugity.png"></div>
+
+<div class="content">
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-left">
+            <div class="date-clock-container">
+                <input type="date" id="tanggalHari" readonly disabled>
+                <div class="real-time-clock" id="realTimeClock">00:00:00</div>
+            </div>
+        </div>
+        
+        <div class="header-center" id="displayTitle">HENKATEN BOARD - TV</div>
+        
+        <div class="header-right">
+            <!-- SHIFT SELECTOR - BISA DIKLIK -->
+            <div class="shift-selector">
+                <div class="shift-label">SHIFT</div>
+                <div class="shift-buttons">
+                    <button class="shift-btn active" id="shiftABtn" onclick="switchShift('A')">A</button>
+                    <button class="shift-btn" id="shiftBBtn" onclick="switchShift('B')">B</button>
+                </div>
+            </div>
+            
+            <!-- FACTORY SELECTOR - BISA DIKLIK -->
+            <div class="factory-selector">
+                <div class="factory-logo-wrapper">
+                    <img src="" id="factoryLogo" class="factory-logo" alt="Factory Logo">
+                </div>
+                <div class="factory-dropdown-wrapper">
+                    <div class="factory-label">FACTORY</div>
+                    <select id="factorySelect" onchange="onFactoryChange()">
+                        <option value="Factory 2">Factory 2</option>
+                        <option value="Factory 3 & 4">Factory 3 & 4</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <div class="main-layout">
+        <!-- LEFT COLUMN -->
+        <div class="left-col">
+            <div class="left-scroll-container" id="leftScrollContainer">
+                <div class="left-scroll-content" id="leftScrollContent">
+                    <!-- REPORT SUMMARY -->
+                    <div class="box report-summary-box">
+                        <h3>Report Summary</h3>
+                        <div class="report-stats-grid">
+                            <div class="report-stat-item">
+                                <div class="report-stat-value" id="totalMachines">0</div>
+                                <div class="report-stat-label">TOTAL MACHINES</div>
+                            </div>
+                            <div class="report-stat-item">
+                                <div class="report-stat-value" id="normalMachines">0</div>
+                                <div class="report-stat-label">NORMAL STATUS</div>
+                            </div>
+                            <div class="report-stat-item">
+                                <div class="report-stat-value" id="problemMachines">0</div>
+                                <div class="report-stat-label">PROBLEM STATUS</div>
+                            </div>
+                            <div class="report-stat-item">
+                                <div class="report-stat-value" id="manProblems">0</div>
+                                <div class="report-stat-label">MAN PROBLEMS</div>
+                            </div>
+                            <div class="report-stat-item">
+                                <div class="report-stat-value" id="machineProblems">0</div>
+                                <div class="report-stat-label">MACHINE PROBLEMS</div>
+                            </div>
+                            <div class="report-stat-item">
+                                <div class="report-stat-value" id="methodProblems">0</div>
+                                <div class="report-stat-label">METHOD PROBLEMS</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ORGANIZATIONAL STRUCTURE -->
+                    <div class="box">
+                        <h3>Organizational Structure</h3>
+                        <div class="org-preview" id="orgPreview"></div>
+                    </div>
+
+                    <!-- ATTENDANCE DIAGRAM -->
+                    <div class="box absensi-wrapper">
+                        <h3>Attendance Diagram</h3>
+                        <div class="absensi-flex">
+                            <div class="chart-wrapper">
+                                <canvas id="myChart"></canvas>
+                                <div class="chart-center">
+                                    <div id="centerValue">0 / 0</div>
+                                    <div style="font-size:12px">MP</div>
+                                </div>
+                            </div>
+                            <div class="legend">
+                                <div class="legend-item"><span class="dot green"></span>MP Present</div>
+                                <div class="legend-item"><span class="dot red"></span>MP Not Yet Attended</div>
+                                <div class="legend-item"><span class="dot blue-dark"></span>Supervisor Leave</div>
+                                <div class="legend-item"><span class="dot blue-light"></span>Supervisor Sick</div>
+                                <div class="legend-item"><span class="dot orange"></span>Supervisor Other Leave</div>
+                                <div class="legend-item"><span class="dot pink"></span>Operator Leave</div>
+                                <div class="legend-item"><span class="dot purple"></span>Operator Sick</div>
+                                <div class="legend-item"><span class="dot yellow"></span>Operator Other Leave</div>
+                            </div>
+                        </div>
+                        <div class="absen-bar">
+                            <div class="absen-fill" id="rasioText">Attendance: 0%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="auto-scroll-indicator" id="leftAutoScrollIndicator">Auto Scroll</div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="right-col">
+            <!-- DETAILED REPORT - AUTO SCROLL -->
+            <div class="detailed-report-container" id="detailedReportPanel">
+                <div class="report-header">
+                    <h3>Detailed Report & Analytics</h3>
+                    <button class="toggle-report-btn" onclick="toggleDetailedReport()">▼</button>
+                </div>
+                <div class="report-scroll-container" id="reportScroll">
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Date</th>
+                                <th style="background: #FF8F1F;">Start</th>
+                                <th style="background: #FF8F1F;">End</th>
+                                <th style="background: #FF8F1F;">Duration</th>
+                                <th style="background: #FF8F1F;">Status</th>
+                                <th>Shift</th>
+                                <th>Factory</th>
+                                <th>Machine</th>
+                                <th>Problem Type</th>
+                                <th>Description</th>
+                                <th>PIC</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detailedReportBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- RIGHT SCROLL CONTAINER -->
+            <div class="right-scroll-container" id="rightScrollContainer">
+                <div class="right-scroll-content" id="rightScrollContent">
+                    <!-- KEY PERSONS CONTAINER -->
+                    <div class="key-persons-container" id="keyPersonsContainer"></div>
+
+                    <!-- MACHINE CONTAINER -->
+                    <div id="machineContainer"></div>
+
+                    <!-- PROBLEM LOG -->
+                    <div class="box log-box">
+                        <h3>Problem Log</h3>
+                        <div class="scrollBox-second" id="logScrollContainer">
+                            <table class="log-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Time</th>
+                                        <th>Duration</th>
+                                        <th>Status</th>
+                                        <th>Type</th>
+                                        <th>Location</th>
+                                        <th>Description</th>
+                                        <th>Cause</th>
+                                        <th>Countermeasure</th>
+                                        <th>PIC</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="logTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="auto-scroll-indicator" id="rightAutoScrollIndicator">Auto Scroll</div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ==================== TV MODE - FIXED VERSION 100% ====================
+// ✅ FOTO CIRCLE TIDAK ILANG SAAT GANTI SHIFT
+// ✅ FOTO RECTANGLE MUNCUL DENGAN OBJECT-FIT COVER
+// ✅ DETAILED REPORT TINGGI 350px
+// ✅ SEMUA KOMPONEN MUNCUL
+
+// ==================== KONFIGURASI ====================
+const factoryConfig = {
+    "Factory 2": [
+        { title: "Key Persons", machines: ["GL","TL Resin", "TL Assy (1)", "TL Assy (2)","KY Resin", "KY Assy (1)", "KY Assy (2)"] },
+        { title: "Resin Injection", machines: ["#01-2500T", "#02-3500T", "#03-3500T", "#04-2500T", "#05-3500T", "#06-2500T", "#07-2500T", "#08-2500T", "Crane 30T", "Trans. Part", "Trans. Matl"] },
+        { title: "Robot Assembly", machines: ["Robot 1", "Robot 2", "Robot 3", "Robot 4", "Robot 5", "Quality"] },
+        { title: "SPS & Setting", machines: ["SPS", "Setting FG", "Repair Part"] },
+        { title: "Position & Final Check", machines: ["Pos 1", "Pos 2", "Pos 3", "Final Check", "Setting Fax", "Repair Part", "Trans. Child Part"] }
+    ],
+    "Factory 3 & 4": [
+        { title: "Key Persons", machines: ["GL", "TL Resin 1", "TL Resin 2","KY Resin"] },
+        { title: "Factory 3 - Resin Injection", machines: ["#01-1300T", "#02-1300T","Q/Gate D.G.","#03-1300T", "#04-1050T", "#05-2500T", "#06-1600T", "#07-2500T","Assy #07&#08","#08-2500T", "#09-1600T", "#10-1600T", "#10&13-650T", "#14-650T", "MC Vibration", "Crane 18T", "Crane 7.5T", "Trans. Matl", "Trans. Part","Trans.Box"] },
+        { title: "Factory 4 - Resin Injection", machines: ["#01-350T", "#08-350T", "Crane&Matl", "Assy 1", "Assy 2", "Assy 3"] }
+    ]
+};
+
+const circleCountConfig = {
+    "Factory 2": {
+        "Key Persons": { "KY Resin": 1, "KY Assy (1)": 1, "KY Assy (2)": 1, "TL Resin": 1, "TL Assy (1)": 1, "TL Assy (2)": 1, "GL": 1 },
+        "Resin Injection": { "#01-2500T": 3, "#02-3500T": 2, "#03-3500T": 1, "#04-2500T": 1, "#05-3500T": 1, "#06-2500T": 2, "#07-2500T": 1, "#08-2500T": 1, "Crane 30T": 2, "Trans. Part": 2, "Trans. Matl": 2 },
+        "Robot Assembly": { "Robot 1": 2, "Robot 2": 2, "Robot 3": 1, "Robot 4": 2, "Robot 5": 2, "Quality": 1 },
+        "SPS & Setting": { "SPS": 2, "Setting FG": 2, "Repair Part": 1 },
+        "Position & Final Check": { "Pos 1": 1, "Pos 2": 1, "Pos 3": 1, "Final Check": 2, "Setting Fax": 1, "Repair Part": 1, "Trans. Child Part": 1 }
+    },
+    "Factory 3 & 4": {
+        "Key Persons": { "GL": 1, "TL Resin 1": 1, "TL Resin 2": 1, "KY Resin": 1 },
+        "Factory 3 - Resin Injection": { "#01-1300T": 3, "#02-1300T": 2, "Q/Gate D.G.": 1, "#03-1300T": 1, "#04-1050T": 1, "#05-2500T": 3, "#06-1600T": 2, "#07-2500T": 1, "Assy #07&#08":1, "#08-2500T": 1, "#09-1600T": 1, "#10-1600T": 2, "#10&13-650T":1, "#14-650T": 1, "MC Vibration": 1, "Crane 18T": 1, "Crane 7.5T": 1, "Trans. Matl": 1, "Trans. Part": 1, "Trans.Box":1 },
+        "Factory 4 - Resin Injection": { "#01-350T": 1, "#08-350T": 2, "Crane&Matl": 1, "Assy 1": 1, "Assy 2": 1, "Assy 3": 1 }
+    }
+};
+
+const memberData = {
+    "Factory 2": {
+        "shift_a": ["Heri Waluya","Enu Y.","Jamson R.", "Endang S.", "Jamson R.","A. Latif","M. Fadli","Bagus T.", "Didin P.", "Wahyu U.", "Fariq N.", "Sulthan", "Nugroho", "M. Daffa", "M. Rizki", "M. Irsan", "Candra W.","Fahry A.", "Niko F.", "Ketut B.", "Rico J.", "Wahyu M.", "Ujang K.", "Saptadi", "Robby","Pilatus R.", "Ali N.", "Maisal N.", "Gunawan W.", "Warsito", "Saprigon", "Ego Wirya", "Yosep A.", "Ahmad Rifki", "Andjar T.","M. Wahyudin", "Herry S.", "Sukma W.", "Aman B.", "Dede J.","Fadil M.", "Dloan Munthu", "Tajul A.", "Siska S.", "Pandu P.", "Junedi S.", "Barhalen", "Eko R."],
+        "shift_b": ["Riki Suhendi","Suprayogi", "Heri Jumanto", "Dede Saleh","Gunawan", "Diwinanto", "Arif W.","Andri S.", "Zuliyatno", "Yaman", "Rhaka A.", "Alfan", "Avian A.", "Ricky Z.", "Sheva R.", "Raldyas", "Chardon S.","M. Shofwan", "Rahmat H.", "Sahrulloh", "Slamet R.", "Leonard", "Rahmat H.", "Untara I.", "Adit Tria","Irham M.", "Febriana", "M. Al Ghifari", "Chairil A.", "Wahyu P.", "Dedi S.", "Toto S.", "Doharles", "Chairul F.", "Akbar S.","Rizal A.", "Yulih", "Yugo K.", "","Fakhih A.","Rafli N.", "Mardi", "Dzulfi R.", "Sindi N.", "Arya N.", "Adib A.", "Achmad F.", "Ardal F."]
+    },
+    "Factory 3 & 4": {
+        "shift_a": ["Yayan", "Abdul Rahman", "Haidar", "Pepen", "M.Sahrul", "Sunarto", "Nur Galih B.", "Luthfi S.","Haryadi", "Vicky J.", "Seftiaji", "Hotnida S.","Asep S.","Yuniarti","Suryati N.","Fajar O.","Teguh S.","Dwi Indra","Sugeng P.","Agus H.","M. Rizky","Rosidi", "Rudi R.", "Bagus P.", "Ach. Kurniawan", "Monita O.", "Edith S", "M. Syaifulloh", "Dani R.", "Asep S.", "Sujianto", "Dadi", "Wahyudiansyah","Deni I.","Rumin","Trisila","Sulistiani","Mikar K."],
+        "shift_b": ["Fatra", "Lukman", "Supardi", "Eko Wiji", "H. Azam", "Zahro K.", "Nasan", "Didi J.", "Anik", "M. Dhika", "Eko Saputra", "Sri P.","Syaiful H.","","", "Edi J", "Sahid H.", "M. Rivaldi", "Muhaemin", "Fadli Y.", "Bambang B.", "Suhendra", "Saiful A.", "Fajar R.", "Adriyo F.", "Netty L.","Andika B.","Yahwan K.","Ruswandi","Herdi K.","Sadih","Yanto K.","Ari S.","Christina S.","Yudi S.","","",""]
+    }
+};
+
+const factoryPNGs = {
+    "Factory 2": 'factory.png',
+    "Factory 3 & 4": 'factory.png'
+};
+
+// ==================== VARIABLES ====================
+let currentShift = 'A';
+let isReportCollapsed = false;
+let isReportAutoScrolling = true;
+let reportScrollInterval;
+let reportScrollDirection = 'down';
+let reportScrollSpeed = 0.5;
+
+let leftAutoScroll = true;
+let rightAutoScroll = true;
+let leftScrollDirection = 'down';
+let rightScrollDirection = 'down';
+let leftScrollSpeed = 0;
+let rightScrollSpeed = 0.4;
+let leftScrollPosition = 0;
+let rightScrollPosition = 0;
+let leftLastUserScroll = 0;
+let rightLastUserScroll = 0;
+let leftScrollInterval;
+let rightScrollInterval;
+
+let leftScrollbar;
+let rightScrollbar;
+let chart;
+
+// ==================== UTILITY FUNCTIONS ====================
+function getKey(elementId) {
+    const date = document.getElementById("tanggalHari").value;
+    const factory = document.getElementById("factorySelect").value;
+    const shift = currentShift;
+    return `${date}_${factory}_${shift}_${elementId}`;
+}
+
+function getPhotoKey(elementId, isGlobal = false) {
+    const factory = document.getElementById("factorySelect").value;
+    
+    const isCircle = elementId.includes('circlePreview') || 
+                     elementId.includes('circle-') || 
+                     document.getElementById(elementId)?.classList.contains('circle');
+    
+    if (isCircle) {
+        const shift = currentShift;
+        if (isGlobal) {
+            return `circle_GLOBAL_${factory}_${shift}_${elementId}`;
+        } else {
+            const date = document.getElementById("tanggalHari").value;
+            return `circle_${date}_${factory}_${shift}_${elementId}`;
+        }
+    } else {
+        if (isGlobal) {
+            return `rectangle_GLOBAL_${factory}_${elementId}`;
+        } else {
+            const date = document.getElementById("tanggalHari").value;
+            return `rectangle_${date}_${factory}_${elementId}`;
+        }
+    }
+}
+
+function getCurrentTime() {
+    const now = new Date();
+    return now.toTimeString().slice(0,5);
+}
+
+function calculateDuration(start, end) {
+    if (!start || !end) return "On Progress";
+    try {
+        const startDate = new Date(`2000-01-01T${start}`);
+        const endDate = new Date(`2000-01-01T${end}`);
+        let diff = (endDate - startDate) / (1000 * 60);
+        if (diff < 0) diff += 24 * 60;
+        const hours = Math.floor(diff / 60);
+        const minutes = Math.floor(diff % 60);
+        return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+    } catch (e) {
+        return "Invalid";
+    }
+}
+
+function showNotification(message, type = 'info') {
+    console.log(`[TV NOTIFICATION] ${type.toUpperCase()}: ${message}`);
+}
+
+// ==================== CLOCK ====================
+function updateRealTimeClock() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('en-GB', { hour12: false });
+    document.getElementById('realTimeClock').textContent = timeString;
+}
+setInterval(updateRealTimeClock, 1000);
+
+// ==================== SET FACTORY LOGO ====================
+function setFactoryLogo(factoryName) {
+    const logoFile = factoryPNGs[factoryName];
+    const factoryLogo = document.getElementById('factoryLogo');
+    
+    const savedLogo = localStorage.getItem(`factory-logo-${factoryName}`);
+    if (savedLogo) {
+        factoryLogo.src = savedLogo;
+        return;
+    }
+    
+    const img = new Image();
+    img.onload = function() {
+        factoryLogo.src = logoFile;
+    };
+    img.onerror = function() {
+        factoryLogo.src = 'data:image/svg+xml;base64,' + btoa(`
+            <svg width="50" height="45" viewBox="0 0 50 45" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="50" height="45" rx="4" fill="#2E7D32"/>
+                <text x="25" y="23" font-family="Roboto" font-size="12" fill="#FF8F1F" text-anchor="middle" dy="0.3em">${factoryName.includes('3') ? 'F3&4' : 'F2'}</text>
+            </svg>
+        `);
+    };
+    img.src = logoFile;
+}
+
+// ==================== LOAD PHOTO ====================
+async function loadPhoto(elementId, targetElementId = null) {
+    const factory = document.getElementById("factorySelect").value;
+    const element = targetElementId ? document.getElementById(targetElementId) : document.getElementById(elementId);
+    if (!element) return null;
+    
+    const isCircle = elementId.includes('circlePreview') || 
+                     elementId.includes('circle-') || 
+                     element.classList.contains('circle');
+    
+    let photoData = null;
+    
+    if (isCircle) {
+        console.log(`🔵 LOADING CIRCLE [SHIFT ${currentShift}]: ${elementId}`);
+        
+        const dateKey = `circle_${document.getElementById("tanggalHari").value}_${factory}_${currentShift}_${elementId}`;
+        photoData = localStorage.getItem(dateKey);
+        if (!photoData) {
+            try {
+                photoData = await idbKeyval.get(dateKey);
+            } catch (error) {}
+        }
+        
+        if (!photoData) {
+            const globalKey = `circle_GLOBAL_${factory}_${currentShift}_${elementId}`;
+            photoData = localStorage.getItem(globalKey);
+            if (!photoData) {
+                try {
+                    photoData = await idbKeyval.get(globalKey);
+                } catch (error) {}
+            }
+        }
+        
+    } else {
+        console.log(`🔵 LOADING RECTANGLE [ALL SHIFT]: ${elementId}`);
+        
+        const dateKey = `rectangle_${document.getElementById("tanggalHari").value}_${factory}_${elementId}`;
+        photoData = localStorage.getItem(dateKey);
+        if (!photoData) {
+            try {
+                photoData = await idbKeyval.get(dateKey);
+            } catch (error) {}
+        }
+        
+        if (!photoData) {
+            const globalKey = `rectangle_GLOBAL_${factory}_${elementId}`;
+            photoData = localStorage.getItem(globalKey);
+            if (!photoData) {
+                try {
+                    photoData = await idbKeyval.get(globalKey);
+                } catch (error) {}
+            }
+        }
+    }
+    
+    if (photoData) {
+        if (element.tagName === 'IMG') {
+            element.src = photoData;
+        } else if (element.classList.contains('rectangle-upload') || 
+                   element.classList.contains('circle') || 
+                   element.id === 'orgPreview') {
+            
+            element.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = photoData;
+            img.style.width = '100%';
+            img.style.height = '100%';
+            img.style.objectFit = element.classList.contains('circle') ? 'cover' : 'cover';
+            
+            if (element.classList.contains('circle')) {
+                img.style.borderRadius = '50%';
+                element.classList.add('has-image');
+            }
+            
+            element.appendChild(img);
+            element.classList.remove('empty');
+        }
+        return photoData;
+    }
+    
+    return null;
+}
+
+// ==================== LOAD STRUKTUR ORGANISASI ====================
+async function loadStrukturOrganisasi() {
+    const factory = document.getElementById("factorySelect").value;
+    const preview = document.getElementById('orgPreview');
+    if (!preview) return;
+    
+    let photoData = null;
+    
+    const dateKey = `rectangle_${document.getElementById("tanggalHari").value}_${factory}_orgPreview`;
+    photoData = localStorage.getItem(dateKey);
+    if (!photoData) {
+        try {
+            photoData = await idbKeyval.get(dateKey);
+        } catch (error) {}
+    }
+    
+    if (!photoData) {
+        const globalKey = `rectangle_GLOBAL_${factory}_orgPreview`;
+        photoData = localStorage.getItem(globalKey);
+        if (!photoData) {
+            try {
+                photoData = await idbKeyval.get(globalKey);
+            } catch (error) {}
+        }
+    }
+    
+    if (photoData) {
+        preview.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = photoData;
+        img.style.width = '100%';
+        img.style.maxHeight = '240px';
+        img.style.objectFit = 'contain';
+        preview.appendChild(img);
+        preview.classList.remove('empty');
+        return photoData;
+    }
+    
+    return null;
+}
+
+// ==================== SWITCH SHIFT ====================
+function switchShift(shift) {
+    if (currentShift === shift) return;
+    
+    currentShift = shift;
+    
+    const shiftABtn = document.getElementById('shiftABtn');
+    const shiftBBtn = document.getElementById('shiftBBtn');
+    
+    if (shiftABtn && shiftBBtn) {
+        shiftABtn.classList.toggle('active', shift === 'A');
+        shiftBBtn.classList.toggle('active', shift === 'B');
+    }
+    
+    assignNamesToCircles();
+    loadAllData();
+}
+
+// ==================== ON FACTORY CHANGE ====================
+function onFactoryChange() {
+    const factory = document.getElementById("factorySelect").value;
+    document.getElementById("displayTitle").innerText = "HENKATEN BOARD - " + factory.toUpperCase() + " TV";
+    setFactoryLogo(factory);
+    loadAllData();
+}
+
+// ==================== RENDER MACHINES - TANPA DROPDOWN ====================
+function renderMachines() {
+    const factory = document.getElementById("factorySelect").value;
+    const groups = factoryConfig[factory] || [];
+    const container = document.getElementById("machineContainer");
+    const keyContainer = document.getElementById("keyPersonsContainer");
+    
+    container.innerHTML = "";
+    keyContainer.innerHTML = "";
+    
+    let globalMachineIndex = 1;
+    const isCombinedFactory = factory === "Factory 3 & 4";
+    
+    const keyPersonsGroup = groups.find(g => g.title.includes("Key Persons"));
+    
+    if (keyPersonsGroup) {
+        if (factory === "Factory 2") {
+            renderKeyPersons(keyPersonsGroup, keyContainer, factory, globalMachineIndex);
+            globalMachineIndex += keyPersonsGroup.machines.length;
+        } else if (isCombinedFactory) {
+            renderKeyPersons(keyPersonsGroup, container, factory, globalMachineIndex);
+            globalMachineIndex += keyPersonsGroup.machines.length;
+        }
+    }
+    
+    const otherGroups = groups.filter(g => !g.title.includes("Key Persons"));
+    
+    otherGroups.forEach((group, groupIndex) => {
+        if (isCombinedFactory) {
+            if (groupIndex === 0) {
+                const factory3Title = document.createElement('div');
+                factory3Title.className = 'factory-title';
+                factory3Title.textContent = 'Factory 3';
+                container.appendChild(factory3Title);
+            }
+            if (group.title.includes("Factory 4")) {
+                const factory4Title = document.createElement('div');
+                factory4Title.className = 'factory-title';
+                factory4Title.textContent = 'Factory 4';
+                factory4Title.style.marginTop = '30px';
+                container.appendChild(factory4Title);
+            }
+        }
+        
+        renderMachineGroup(group, container, factory, globalMachineIndex);
+        globalMachineIndex += group.machines.length;
+    });
+}
+
+function renderKeyPersons(group, targetContainer, factory, startIndex) {
+    const keyTitle = document.createElement("div");
+    keyTitle.className = "key-persons-title";
+    keyTitle.textContent = "KEY PERSONS";
+    targetContainer.appendChild(keyTitle);
+    
+    const keyPersonsBox = document.createElement("div");
+    keyPersonsBox.className = "key-persons-box";
+    const keyPersonsGrid = document.createElement("div");
+    keyPersonsGrid.className = "machine-grid-second";
+    
+    let currentIndex = startIndex;
+    
+    group.machines.forEach(machineName => {
+        const idx = currentIndex++;
+        
+        let circleCount = 1;
+        if (circleCountConfig[factory] && circleCountConfig[factory][group.title] && circleCountConfig[factory][group.title][machineName]) {
+            circleCount = circleCountConfig[factory][group.title][machineName];
+        }
+        
+        let circlesHTML = '';
+        for (let i = 1; i <= circleCount; i++) {
+            circlesHTML += `<div class="circle" id="circlePreview-${idx}-${i}"></div>`;
+        }
+        
+        keyPersonsGrid.innerHTML += `
+        <div class="box machine-box has-lights" id="machine-${idx}" data-name="${machineName}">
+            <div class="status-lights-container" id="lights-${idx}"></div>
+            <h4 title="${machineName}" style="margin-bottom: 8px; font-size: 14px;">${machineName}</h4>
+            <div class="circle-wrapper">${circlesHTML}</div>
+        </div>`;
+    });
+    
+    keyPersonsBox.appendChild(keyPersonsGrid);
+    targetContainer.appendChild(keyPersonsBox);
+}
+
+function renderMachineGroup(group, targetContainer, factory, startIndex) {
+    const groupDiv = document.createElement("div");
+    groupDiv.className = "group-container";
+    groupDiv.innerHTML = `<div class="group-title">${group.title}</div>`;
+    
+    const gridDiv = document.createElement("div");
+    gridDiv.className = "machine-grid-second";
+    
+    let currentIndex = startIndex;
+    
+    group.machines.forEach(machineName => {
+        const idx = currentIndex++;
+        
+        let circleCount = 2;
+        if (circleCountConfig[factory] && circleCountConfig[factory][group.title] && circleCountConfig[factory][group.title][machineName]) {
+            circleCount = circleCountConfig[factory][group.title][machineName];
+        }
+        
+        let circlesHTML = '';
+        for (let i = 1; i <= circleCount; i++) {
+            circlesHTML += `<div class="circle" id="circlePreview-${idx}-${i}"></div>`;
+        }
+        
+        gridDiv.innerHTML += `
+        <div class="box machine-box has-lights" id="machine-${idx}" data-name="${machineName}">
+            <div class="status-lights-container" id="lights-${idx}"></div>
+            <h4 title="${machineName}">${machineName}</h4>
+            <div class="rectangle-upload empty" id="rectangle-${idx}"></div>
+            <div class="circle-wrapper">${circlesHTML}</div>
+        </div>`;
+    });
+    
+    groupDiv.appendChild(gridDiv);
+    targetContainer.appendChild(groupDiv);
+}
+
+// ==================== ASSIGN NAMES TO CIRCLES - FIXED: FOTO TIDAK ILANG ====================
+function assignNamesToCircles() {
+    console.log('Assigning names to circles for Shift', currentShift);
+    
+    const factorySelect = document.getElementById('factorySelect');
+    const factoryId = factorySelect.value;
+    const shiftKey = currentShift === 'A' ? 'shift_a' : 'shift_b';
+    const shiftData = memberData[factoryId]?.[shiftKey] || [];
+    let nameIndex = 0;
+    
+    const allCircles = document.querySelectorAll('.circle');
+    console.log(`Found ${allCircles.length} circles`);
+    
+    allCircles.forEach((circle) => {
+        // ✅ CEK: SUDAH ADA GAMBAR?
+        const hasImage = circle.querySelector('img');
+        
+        // 🟢🟢🟢 KALAU SUDAH ADA GAMBAR, JANGAN DIAPA-APAIN! 🟢🟢🟢
+        if (hasImage) {
+            if (nameIndex < shiftData.length && shiftData[nameIndex] && shiftData[nameIndex].trim() !== '') {
+                const name = shiftData[nameIndex].trim();
+                hasImage.title = `${name} (Shift ${currentShift}, ${factoryId})`;
+                console.log(`✅ Circle has image, added title: ${name}`);
+            }
+            nameIndex++;
+            return; // ⚠️ WAJIB ADA! LEWATKAN PROSES SELANJUTNYA
+        }
+        
+        // ✨ HANYA PROSES YANG TIDAK ADA GAMBAR
+        circle.innerHTML = '';
+        circle.classList.remove('empty', 'has-name', 'shift-a-name', 'shift-b-name', 'has-image');
+        
+        if (nameIndex < shiftData.length && shiftData[nameIndex] && shiftData[nameIndex].trim() !== '') {
+            const name = shiftData[nameIndex].trim();
+            const nameDiv = document.createElement('div');
+            nameDiv.className = `circle-name ${shiftKey === 'shift_a' ? 'shift-a-name' : 'shift-b-name'}`;
+            nameDiv.textContent = name;
+            nameDiv.title = `${name} (Shift ${currentShift}, ${factoryId})`;
+            circle.appendChild(nameDiv);
+            circle.classList.add('has-name');
+            console.log(`🔄 Added name: ${name}`);
+        } else {
+            circle.classList.add('empty');
+            circle.textContent = 'Photo';
+            console.log(`📸 Set circle to empty`);
+        }
+        nameIndex++;
+    });
+    
+    console.log('✅ Name assignment complete');
+}
+
+// ==================== UPDATE MACHINE LIGHTS ====================
+async function updateMachineLights() {
+    const factory = document.getElementById("factorySelect").value;
+    const logs = await idbKeyval.get(getKey("logData")) || [];
+    
+    document.querySelectorAll('.status-lights-container').forEach(container => {
+        container.innerHTML = '';
+    });
+    
+    const machineProblemsMap = {};
+    
+    logs.forEach(log => {
+        if (log.lokasi && log.jenis && log.jenis.toLowerCase() !== 'normal') {
+            if (!machineProblemsMap[log.lokasi]) {
+                machineProblemsMap[log.lokasi] = [];
+            }
+            if (!machineProblemsMap[log.lokasi].includes(log.jenis)) {
+                machineProblemsMap[log.lokasi].push(log.jenis);
+            }
+        }
+    });
+    
+    let totalMachines = 0;
+    (factoryConfig[factory] || []).forEach(g => totalMachines += g.machines.length);
+    
+    for(let i = 1; i <= totalMachines; i++) {
+        const machineName = getMachineNameById(i, factory);
+        const status = await idbKeyval.get(getKey(`status-${i}`));
+        
+        if (status && status !== 'normal') {
+            if (!machineProblemsMap[machineName]) {
+                machineProblemsMap[machineName] = [];
+            }
+            if (!machineProblemsMap[machineName].includes(status)) {
+                machineProblemsMap[machineName].push(status);
+            }
+        }
+    }
+    
+    for (const [machineName, problemsArray] of Object.entries(machineProblemsMap)) {
+        const safeName = machineName.replace(/"/g, '\\"');
+        const boxes = document.querySelectorAll(`.machine-box[data-name="${safeName}"]`);
+        
+        boxes.forEach(box => {
+            const lightsContainer = box.querySelector('.status-lights-container');
+            if (lightsContainer) {
+                lightsContainer.innerHTML = '';
+                
+                problemsArray.forEach(problemType => {
+                    if (problemType.toLowerCase() !== 'normal') {
+                        const light = document.createElement('div');
+                        light.className = `status-light light-${problemType.toLowerCase()}`;
+                        light.title = `${problemType} Problem`;
+                        lightsContainer.appendChild(light);
+                    }
+                });
+                
+                if (problemsArray.length > 0) {
+                    box.style.borderColor = '#e74c3c';
+                    box.style.borderWidth = '2px';
+                    box.style.boxShadow = '0 0 10px rgba(231, 76, 60, 0.3)';
+                } else {
+                    box.style.borderColor = 'var(--green-light)';
+                    box.style.borderWidth = '1px';
+                    box.style.boxShadow = 'none';
+                }
+            }
+        });
+    }
+}
+
+function getMachineNameById(id, factory) {
+    let currentId = 1;
+    const groups = factoryConfig[factory] || [];
+    for (const group of groups) {
+        for (const machine of group.machines) {
+            if (currentId === id) return machine;
+            currentId++;
+        }
+    }
+    return `Machine ${id}`;
+}
+
+// ==================== UPDATE REPORT SUMMARY ====================
+async function updateReportSummary() {
+    const factory = document.getElementById("factorySelect").value;
+    const date = document.getElementById("tanggalHari").value;
+    
+    let totalMachines = 0;
+    let keyPersonsCount = 0;
+    
+    (factoryConfig[factory] || []).forEach(g => {
+        if (g.title.includes("Key Persons")) {
+            keyPersonsCount += g.machines.length;
+        } else {
+            totalMachines += g.machines.length;
+        }
+    });
+    
+    let normalMachines = totalMachines;
+    let manFromStatus = 0;
+    let machineFromStatus = 0;
+    let methodFromStatus = 0;
+    
+    for(let i = 1; i <= (totalMachines + keyPersonsCount); i++) {
+        const box = document.getElementById(`machine-${i}`);
+        if (!box) continue;
+        if (box.closest('.key-persons-box')) continue;
+        
+        const status = await idbKeyval.get(getKey(`status-${i}`));
+        
+        if (status && status !== 'normal') {
+            normalMachines--;
+            if (status === 'man') {
+                manFromStatus++;
+            } else if (status === 'machine') {
+                machineFromStatus++;
+            } else if (status === 'method') {
+                methodFromStatus++;
+            }
+        }
+    }
+    
+    const logs = await idbKeyval.get(getKey("logData")) || [];
+    const todayLogs = logs.filter(log => log.tanggal === date);
+    
+    let manFromLogs = 0;
+    let machineFromLogs = 0;
+    let methodFromLogs = 0;
+    
+    todayLogs.forEach(log => {
+        const jenis = log.jenis?.toLowerCase() || '';
+        if (jenis === 'man') {
+            manFromLogs++;
+        } else if (jenis === 'machine') {
+            machineFromLogs++;
+        } else if (jenis === 'method') {
+            methodFromLogs++;
+        }
+    });
+    
+    const totalMan = manFromStatus + manFromLogs;
+    const totalMachine = machineFromStatus + machineFromLogs;
+    const totalMethod = methodFromStatus + methodFromLogs;
+    const totalProblems = totalMan + totalMachine + totalMethod;
+    
+    document.getElementById('totalMachines').textContent = totalMachines;
+    document.getElementById('normalMachines').textContent = normalMachines;
+    document.getElementById('problemMachines').textContent = totalProblems;
+    document.getElementById('manProblems').textContent = totalMan;
+    document.getElementById('machineProblems').textContent = totalMachine;
+    document.getElementById('methodProblems').textContent = totalMethod;
+}
+
+// ==================== GENERATE DETAILED REPORT ====================
+async function generateDetailedReport() {
+    console.log('Generating detailed report...');
+    
+    const factory = document.getElementById("factorySelect").value;
+    const date = document.getElementById("tanggalHari").value;
+    const tbody = document.getElementById('detailedReportBody');
+    
+    if (!tbody) {
+        console.error('detailedReportBody not found!');
+        return;
+    }
+    
+    tbody.innerHTML = '';
+    
+    let rowNumber = 1;
+    
+    const key = getKey("logData");
+    let logs = await idbKeyval.get(key);
+    
+    if (!logs || !Array.isArray(logs)) {
+        logs = [];
+    }
+    
+    const todayLogs = logs.filter(log => log.tanggal === date);
+    
+    console.log(`Found ${todayLogs.length} logs for date ${date}`);
+    
+    if (todayLogs.length === 0) {
+        const row = tbody.insertRow();
+        row.innerHTML = `<td colspan="12" style="text-align: center; padding: 20px; color: #999;">No problem logs for today</td>`;
+        return;
+    }
+    
+    todayLogs.sort((a, b) => {
+        return (b.waktu_mulai || '').localeCompare(a.waktu_mulai || '');
+    });
+    
+    todayLogs.forEach((log) => {
+        const row = tbody.insertRow();
+        
+        if (log.status === 'open' || !log.waktu_selesai) {
+            row.style.background = 'rgba(231, 76, 60, 0.05)';
+        }
+        
+        let durasiDisplay;
+        if (log.durasi === "On Progress" || !log.waktu_selesai) {
+            durasiDisplay = '<span style="color: #e74c3c; font-weight: bold;">ON GOING</span>';
+        } else {
+            durasiDisplay = log.durasi || '-';
+        }
+        
+        const statusBadge = (log.status === 'open' || !log.waktu_selesai) ?
+            '<span style="background: #e74c3c; color: white; padding: 3px 10px; border-radius: 12px; font-size: 11px;">OPEN</span>' :
+            '<span style="background: #27ae60; color: white; padding: 3px 10px; border-radius: 12px; font-size: 11px;">CLOSED</span>';
+        
+        row.innerHTML = `
+            <td>${rowNumber++}</td>
+            <td>${log.tanggal || '-'}</td>
+            <td><strong>${log.waktu_mulai ? log.waktu_mulai.slice(0,5) : '-'}</strong></td>
+            <td>${log.waktu_selesai ? log.waktu_selesai.slice(0,5) : '-'}</td>
+            <td>${durasiDisplay}</td>
+            <td>${statusBadge}</td>
+            <td>${currentShift}</td>
+            <td>${factory}</td>
+            <td><strong>${log.lokasi || '-'}</strong></td>
+            <td><span style="padding: 3px 8px; border-radius: 12px; background: ${getStatusColor(log.jenis)}; color: white;">${log.jenis || '-'}</span></td>
+            <td>${log.deskripsi || '-'}</td>
+            <td>${log.pic || '-'}</td>
+        `;
+    });
+    
+    const openCount = todayLogs.filter(l => l.status === 'open' || !l.waktu_selesai).length;
+    const closedCount = todayLogs.filter(l => l.status === 'closed' && l.waktu_selesai).length;
+    
+    const reportHeader = document.querySelector('.report-header h3');
+    if (reportHeader) {
+        reportHeader.innerHTML = `Detailed Report & Analytics 
+            <span style="font-size: 12px; margin-left: 10px;">
+                <span style="color: #e74c3c;">Open: ${openCount}</span> | 
+                <span style="color: #27ae60;">Closed: ${closedCount}</span> | 
+                <span style="color: #3498db;">Total: ${todayLogs.length}</span>
+            </span>`;
+    }
+}
+
+function getStatusColor(jenis) {
+    switch(jenis?.toLowerCase()) {
+        case 'man': return '#e74c3c';
+        case 'material': return '#ff8f1f';
+        case 'machine': return '#1F3C88';
+        case 'method': return '#729E3F';
+        default: return '#666';
+    }
+}
+
+// ==================== REFRESH LOG TABLE ====================
+async function refreshLogTable() {
+    const key = getKey("logData");
+    const list = await idbKeyval.get(key) || [];
+    const tbody = document.getElementById("logTableBody");
+    tbody.innerHTML = "";
+    
+    if (list.length === 0) {
+        const row = tbody.insertRow();
+        row.innerHTML = `<td colspan="10" style="text-align: center; padding: 20px; color: #999;">No problem logs</td>`;
+        return;
+    }
+    
+    list.sort((a, b) => {
+        return (b.timestamp || '').localeCompare(a.timestamp || '');
+    });
+    
+    list.forEach((log, index) => renderLogRow(log, index));
+}
+
+function renderLogRow(log, index) {
+    const tbody = document.getElementById("logTableBody");
+    const row = tbody.insertRow();
+    
+    const waktuMulai = log.waktu_mulai ? log.waktu_mulai.slice(0,5) : '-';
+    const waktuSelesai = log.waktu_selesai ? log.waktu_selesai.slice(0,5) : '...';
+    const waktuDisplay = `${waktuMulai} - ${waktuSelesai}`;
+    
+    let statusBadge;
+    if (log.status === 'open' || !log.waktu_selesai) {
+        statusBadge = '<span style="background: #e74c3c; color: white; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: bold;">OPEN</span>';
+    } else {
+        statusBadge = '<span style="background: #27ae60; color: white; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: bold;">CLOSED</span>';
+    }
+    
+    let durasiDisplay;
+    if (log.durasi) {
+        if (log.durasi === "On Progress") {
+            durasiDisplay = '<span style="color: #e74c3c; font-weight: bold;">ON GOING</span>';
+        } else {
+            durasiDisplay = `<span style="font-weight: bold;">${log.durasi}</span>`;
+        }
+    } else {
+        durasiDisplay = '-';
+    }
+    
+    row.innerHTML = `
+        <td style="white-space: nowrap;">${log.tanggal || '-'}</td>
+        <td style="white-space: nowrap; font-weight: 500;">${waktuDisplay}</td>
+        <td style="white-space: nowrap;">${durasiDisplay}</td>
+        <td>${statusBadge}</td>
+        <td><span style="padding: 3px 8px; border-radius: 12px; background: ${getStatusColor(log.jenis)}; color: white;">${log.jenis || '-'}</span></td>
+        <td>${log.lokasi || "-"}</td>
+        <td>${log.deskripsi || "-"}</td>
+        <td>${log.cause || "-"}</td>
+        <td>${log.counter || "-"}</td>
+        <td>${log.pic || "-"}</td>
+    `;
+}
+
+// ==================== BUAT DIAGRAM ====================
+Chart.register(ChartDataLabels);
+
+async function buatDiagram() {
+    const data = [
+        +(await idbKeyval.get(getKey("mpHadir")) || 0),
+        +(await idbKeyval.get(getKey("mpBelum")) || 0),
+        +(await idbKeyval.get(getKey("pCuti")) || 0),
+        +(await idbKeyval.get(getKey("pSakit")) || 0),
+        +(await idbKeyval.get(getKey("pIjin")) || 0),
+        +(await idbKeyval.get(getKey("oCuti")) || 0),
+        +(await idbKeyval.get(getKey("oSakit")) || 0),
+        +(await idbKeyval.get(getKey("oIjin")) || 0)
+    ];
+    
+    const total = data.reduce((a,b) => a+b, 0);
+    if(total === 0) {
+        document.getElementById("centerValue").innerText = "0 / 0";
+        document.getElementById("rasioText").style.width = "0%";
+        document.getElementById("rasioText").innerText = "Attendance: 0%";
+        if(chart) chart.destroy();
+        return;
+    }
+    
+    const persen = ((data[0]/total)*100).toFixed(1);
+    document.getElementById("centerValue").innerText = data[0] + " / " + total;
+    document.getElementById("rasioText").style.width = persen + "%";
+    document.getElementById("rasioText").innerText = "Attendance: " + persen + "%";
+    
+    if(chart) chart.destroy();
+    
+    const ctx = document.getElementById("myChart").getContext('2d');
+    chart = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+            datasets: [{
+                data: data,
+                backgroundColor: ["#729E3F", "#e74c3c", "#1F3C88", "#5dade2", "#FF8F1F", "#ff69b4", "#8e44ad", "#f1c40f"],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            cutout: "75%",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                datalabels: { display: false }
+            }
+        }
+    });
+}
+
+// ==================== SCROLL FUNCTIONS ====================
+function initAutoScroll() {
+    const leftContainer = document.getElementById('leftScrollContainer');
+    const leftContent = document.getElementById('leftScrollContent');
+    
+    if (leftContainer && leftContent) {
+        leftContainer.addEventListener('wheel', () => {
+            leftAutoScroll = false;
+            leftLastUserScroll = Date.now();
+        }, { passive: true });
+        
+        startLeftAutoScroll();
+    }
+    
+    const rightContainer = document.getElementById('rightScrollContainer');
+    const rightContent = document.getElementById('rightScrollContent');
+    
+    if (rightContainer && rightContent) {
+        rightContainer.addEventListener('wheel', () => {
+            rightAutoScroll = false;
+            rightLastUserScroll = Date.now();
+        }, { passive: true });
+        
+        startRightAutoScroll();
+    }
+    
+    startReportAutoScroll();
+    initCustomScrollbars();
+}
+
+function startLeftAutoScroll() {
+    leftScrollInterval = setInterval(() => {
+        const now = Date.now();
+        const leftContainer = document.getElementById('leftScrollContainer');
+        const leftContent = document.getElementById('leftScrollContent');
+        
+        if (!leftContainer || !leftContent) return;
+        
+        const containerHeight = leftContainer.clientHeight;
+        const contentHeight = leftContent.scrollHeight;
+        const maxScroll = contentHeight - containerHeight;
+        
+        if (!leftAutoScroll && now - leftLastUserScroll > 2000) {
+            leftAutoScroll = true;
+        }
+        
+        if (leftAutoScroll && maxScroll > 0) {
+            if (leftScrollDirection === 'down') {
+                if (leftScrollPosition < maxScroll) {
+                    leftScrollPosition += leftScrollSpeed;
+                    leftContent.style.transform = `translateY(-${leftScrollPosition}px)`;
+                } else {
+                    leftScrollDirection = 'up';
+                }
+            } else {
+                if (leftScrollPosition > 0) {
+                    leftScrollPosition -= leftScrollSpeed;
+                    leftContent.style.transform = `translateY(-${leftScrollPosition}px)`;
+                } else {
+                    leftScrollDirection = 'down';
+                }
+            }
+            updateLeftScrollbar();
+        }
+    }, 16);
+}
+
+function startRightAutoScroll() {
+    rightScrollInterval = setInterval(() => {
+        const now = Date.now();
+        const rightContainer = document.getElementById('rightScrollContainer');
+        const rightContent = document.getElementById('rightScrollContent');
+        
+        if (!rightContainer || !rightContent) return;
+        
+        const containerHeight = rightContainer.clientHeight;
+        const contentHeight = rightContent.scrollHeight;
+        const maxScroll = contentHeight - containerHeight;
+        
+        if (!rightAutoScroll && now - rightLastUserScroll > 8000) {
+            rightAutoScroll = true;
+        }
+        
+        if (rightAutoScroll && maxScroll > 0) {
+            if (rightScrollDirection === 'down') {
+                if (rightScrollPosition < maxScroll) {
+                    rightScrollPosition += rightScrollSpeed;
+                    rightContent.style.transform = `translateY(-${rightScrollPosition}px)`;
+                } else {
+                    rightScrollDirection = 'up';
+                }
+            } else {
+                if (rightScrollPosition > 0) {
+                    rightScrollPosition -= rightScrollSpeed;
+                    rightContent.style.transform = `translateY(-${rightScrollPosition}px)`;
+                } else {
+                    rightScrollDirection = 'down';
+                }
+            }
+            updateRightScrollbar();
+        }
+    }, 16);
+}
+
+function startReportAutoScroll() {
+    if (reportScrollInterval) clearInterval(reportScrollInterval);
+    
+    reportScrollInterval = setInterval(() => {
+        const scrollContainer = document.getElementById('reportScroll');
+        if (!scrollContainer || isReportCollapsed) return;
+        
+        const maxScroll = scrollContainer.scrollHeight - scrollContainer.clientHeight;
+        
+        if (reportScrollDirection === 'down') {
+            if (scrollContainer.scrollTop < maxScroll - 5) {
+                scrollContainer.scrollTop += reportScrollSpeed;
+            } else {
+                reportScrollDirection = 'up';
+            }
+        } else {
+            if (scrollContainer.scrollTop > 5) {
+                scrollContainer.scrollTop -= reportScrollSpeed;
+            } else {
+                reportScrollDirection = 'down';
+            }
+        }
+    }, 30);
+}
+
+function toggleDetailedReport() {
+    const panel = document.getElementById('detailedReportPanel');
+    const btn = document.querySelector('.toggle-report-btn');
+    isReportCollapsed = !isReportCollapsed;
+    panel.classList.toggle('collapsed', isReportCollapsed);
+    btn.textContent = isReportCollapsed ? '▲' : '▼';
+    
+    if (!isReportCollapsed) {
+        generateDetailedReport();
+    }
+}
+
+// ==================== CUSTOM SCROLLBAR ====================
+function initCustomScrollbars() {
+    initLeftScrollbar();
+    initRightScrollbar();
+}
+
+function initLeftScrollbar() {
+    const container = document.getElementById('leftScrollContainer');
+    const content = document.getElementById('leftScrollContent');
+    if (!container || !content) return;
+    
+    const oldTrack = container.querySelector('.scrollbar-track');
+    const oldThumb = container.querySelector('.scrollbar-thumb');
+    if (oldTrack) oldTrack.remove();
+    if (oldThumb) oldThumb.remove();
+    
+    const track = document.createElement('div');
+    track.className = 'scrollbar-track';
+    container.appendChild(track);
+    
+    const thumb = document.createElement('div');
+    thumb.className = 'scrollbar-thumb';
+    container.appendChild(thumb);
+    
+    leftScrollbar = { track, thumb };
+    updateLeftScrollbar();
+}
+
+function updateLeftScrollbar() {
+    const container = document.getElementById('leftScrollContainer');
+    const content = document.getElementById('leftScrollContent');
+    
+    if (!container || !content || !leftScrollbar) return;
+    
+    const containerHeight = container.clientHeight;
+    const contentHeight = content.scrollHeight;
+    const maxScroll = contentHeight - containerHeight;
+    
+    if (maxScroll <= 0) {
+        leftScrollbar.track.style.display = 'none';
+        leftScrollbar.thumb.style.display = 'none';
+        return;
+    }
+    
+    leftScrollbar.track.style.display = 'block';
+    leftScrollbar.thumb.style.display = 'block';
+    
+    const trackHeight = containerHeight - 10;
+    const thumbHeight = Math.max(20, (containerHeight / contentHeight) * trackHeight);
+    const thumbTop = (leftScrollPosition / maxScroll) * (trackHeight - thumbHeight);
+    
+    leftScrollbar.thumb.style.height = `${thumbHeight}px`;
+    leftScrollbar.thumb.style.top = `${5 + thumbTop}px`;
+}
+
+function initRightScrollbar() {
+    const container = document.getElementById('rightScrollContainer');
+    const content = document.getElementById('rightScrollContent');
+    if (!container || !content) return;
+    
+    const oldTrack = container.querySelector('.scrollbar-track');
+    const oldThumb = container.querySelector('.scrollbar-thumb');
+    if (oldTrack) oldTrack.remove();
+    if (oldThumb) oldThumb.remove();
+    
+    const track = document.createElement('div');
+    track.className = 'scrollbar-track';
+    container.appendChild(track);
+    
+    const thumb = document.createElement('div');
+    thumb.className = 'scrollbar-thumb';
+    container.appendChild(thumb);
+    
+    rightScrollbar = { track, thumb };
+    updateRightScrollbar();
+}
+
+function updateRightScrollbar() {
+    const container = document.getElementById('rightScrollContainer');
+    const content = document.getElementById('rightScrollContent');
+    
+    if (!container || !content || !rightScrollbar) return;
+    
+    const containerHeight = container.clientHeight;
+    const contentHeight = content.scrollHeight;
+    const maxScroll = contentHeight - containerHeight;
+    
+    if (maxScroll <= 0) {
+        rightScrollbar.track.style.display = 'none';
+        rightScrollbar.thumb.style.display = 'none';
+        return;
+    }
+    
+    rightScrollbar.track.style.display = 'block';
+    rightScrollbar.thumb.style.display = 'block';
+    
+    const trackHeight = containerHeight - 10;
+    const thumbHeight = Math.max(20, (containerHeight / contentHeight) * trackHeight);
+    const thumbTop = (rightScrollPosition / maxScroll) * (trackHeight - thumbHeight);
+    
+    rightScrollbar.thumb.style.height = `${thumbHeight}px`;
+    rightScrollbar.thumb.style.top = `${5 + thumbTop}px`;
+}
+
+// ==================== LOAD ALL DATA ====================
+async function loadAllData() {
+    console.log('Loading all data...');
+    
+    const factory = document.getElementById("factorySelect").value;
+    const currentDate = document.getElementById("tanggalHari").value;
+    
+    document.getElementById("displayTitle").innerText = "HENKATEN BOARD - " + factory.toUpperCase() + " TV";
+    
+    renderMachines();
+    await loadStrukturOrganisasi();
+    
+    let totalMachines = 0;
+    (factoryConfig[factory] || []).forEach(g => totalMachines += g.machines.length);
+    
+    const loadPromises = [];
+    
+    for(let i = 1; i <= totalMachines; i++){
+        loadPromises.push(loadPhoto(`fileRectangle-${i}`, `rectangle-${i}`));
+        for(let j = 1; j <= 3; j++){
+            const circleId = `circlePreview-${i}-${j}`;
+            const circleEl = document.getElementById(circleId);
+            if(circleEl) {
+                loadPromises.push(loadPhoto(circleId, circleId));
+            }
+        }
+    }
+    
+    await Promise.all(loadPromises);
+    
+    assignNamesToCircles();
+    await updateMachineLights();
+    await updateReportSummary();
+    await refreshLogTable();
+    await generateDetailedReport();
+    await buatDiagram();
+    
+    console.log('Load complete');
+}
+
+// ==================== START APPLICATION ====================
+function startApplication() {
+    console.log('Starting TV application...');
+    
+    const today = new Date();
+    const todayString = today.toISOString().split("T")[0];
+    document.getElementById("tanggalHari").value = todayString;
+    
+    setFactoryLogo("Factory 2");
+    loadAllData();
+    initAutoScroll();
+    
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'henkaten_last_update') {
+            console.log('Detected update from Admin, reloading...');
+            loadAllData();
+        }
+    });
+    
+    setInterval(() => {
+        updateMachineLights();
+        refreshLogTable();
+        generateDetailedReport();
+        updateReportSummary();
+        buatDiagram();
+    }, 10000);
+}
+
+// ==================== INITIALIZATION ====================
+window.addEventListener('DOMContentLoaded', function() {
+    console.log('TV Display Ready');
+    startApplication();
+});
+
+window.addEventListener('beforeunload', function() {
+    if (leftScrollInterval) clearInterval(leftScrollInterval);
+    if (rightScrollInterval) clearInterval(rightScrollInterval);
+    if (reportScrollInterval) clearInterval(reportScrollInterval);
+});
+
+// ===== REAL-TIME SYNC dari dailyassignment =====
+window.addEventListener('storage', function(e) {
+    if (e.key === 'henkaten_last_update' || e.key?.startsWith('henkaten_assign_')) {
+        console.log('[SYNC] Perubahan terdeteksi, memuat ulang data...');
+        loadAssignmentData(); // fungsi yang sudah ada untuk load data penugasan
+        showSyncNotification(); // opsional: tampilkan notif kecil
+    }
+});
+
+function showSyncNotification() {
+    // Buat notif kecil di pojok layar
+    const notif = document.createElement('div');
+    notif.textContent = '🔄 Data penugasan diperbarui';
+    notif.style.cssText = `
+        position: fixed; bottom: 20px; right: 20px;
+        background: var(--green-primary, #2E7D32);
+        color: white; padding: 10px 16px;
+        border-radius: 8px; font-family: 'Roboto Condensed', sans-serif;
+        font-size: 13px; z-index: 9999;
+        animation: fadeInOut 3s ease forwards;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    `;
+    
+    // Tambahkan animasi CSS jika belum ada
+    if (!document.querySelector('#sync-style')) {
+        const style = document.createElement('style');
+        style.id = 'sync-style';
+        style.textContent = `
+            @keyframes fadeInOut {
+                0%   { opacity: 0; transform: translateY(10px); }
+                15%  { opacity: 1; transform: translateY(0); }
+                75%  { opacity: 1; }
+                100% { opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+    
+    document.body.appendChild(notif);
+    setTimeout(() => notif.remove(), 3000);
+}
+
+setInterval(function() {
+    const lastUpdate = localStorage.getItem('henkaten_last_update');
+    if (lastUpdate !== window._lastKnownUpdate) {
+        window._lastKnownUpdate = lastUpdate;
+        loadAssignmentData();
+    }
+}, 30000);
+</script>
+
+</body>
+</html>

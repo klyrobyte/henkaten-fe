@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HENKATEN BOARD - SELECT MODE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- GOOGLE FONTS COMBINATION - SAMA PERSIS DENGAN KODINGAN ANDA -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Roboto+Condensed:wght@400;600;700&family=Roboto:wght@300;400;500;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ===== NEW COLORS - SAMA PERSIS DENGAN KODINGAN ANDA ===== */
+:root {
+    --green-primary: #729E3F;
+    --green-secondary: #2E7D32;
+    --orange-primary: #ff8000;
+    --orange-soft: #ff8400;
+    --green-light: #A4C814;
+    --white: #FFFFFF;
+    --text-gray: #2E2E2E;
+    --navy-accent: #1F3C88;
+    --blue-light: #4A90E2;
+}
+
+/* ===== FONT COMBINATION - SAMA PERSIS ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Roboto', Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg, var(--green-secondary), var(--navy-accent));
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--text-gray);
+    overflow: hidden;
+}
+
+.container {
+    background: var(--white);
+    padding: 50px;
+    border-radius: 15px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    width: 100%;
+    max-width: 1000px;
+    text-align: center;
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== LOGIN TITLE STYLE - SAMA PERSIS DENGAN LOGIN SCREEN ANDA ===== */
+.title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 42px;
+    color: var(--navy-accent);
+    margin-bottom: 15px;
+    letter-spacing: 2px;
+}
+
+.title span {
+    color: var(--orange-primary);
+}
+
+.subtitle {
+    font-family: 'Roboto', sans-serif;
+    color: var(--text-gray);
+    margin-bottom: 40px;
+    font-size: 18px;
+    border-bottom: 2px solid var(--green-light);
+    padding-bottom: 20px;
+}
+
+/* ===== MODE GRID - 2 KOLOM ===== */
+.mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+/* ===== MODE CARD - STYLE SAMA DENGAN BOX ANDA ===== */
+.mode-card {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-decoration: none;
+    color: var(--text-gray);
+    transition: all 0.3s ease;
+    border: 2px solid var(--green-light);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+}
+
+.mode-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+    border-color: var(--orange-primary);
+}
+
+/* ===== ICON CIRCLE - SAMA DENGAN CIRCLE PHOTO ANDA ===== */
+.icon-circle {
+    width: 120px;
+    height: 120px;
+    background: var(--white);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 25px;
+    border: 3px solid var(--green-primary);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.mode-card.admin .icon-circle {
+    border-color: var(--navy-accent);
+}
+
+.mode-card.tv .icon-circle {
+    border-color: var(--orange-primary);
+}
+
+.icon-circle span {
+    font-size: 60px;
+}
+
+/* ===== MODE NAME - SAMA DENGAN HEADER CENTER ANDA ===== */
+.mode-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    margin-bottom: 15px;
+    letter-spacing: 1.5px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+}
+
+.mode-card.admin .mode-name {
+    color: var(--navy-accent);
+}
+
+.mode-card.tv .mode-name {
+    color: var(--orange-primary);
+}
+
+/* ===== MODE DESCRIPTION - SAMA DENGAN TEXT ANDA ===== */
+.mode-desc {
+    font-family: 'Roboto', sans-serif;
+    font-size: 14px;
+    color: #666;
+    line-height: 1.8;
+    margin-bottom: 20px;
+}
+
+/* ===== BADGE - SAMA DENGAN ADMIN BADGE ANDA ===== */
+.badge {
+    padding: 8px 20px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: bold;
+    font-family: 'Roboto Condensed', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.mode-card.admin .badge {
+    background: rgba(31, 60, 136, 0.1);
+    color: var(--navy-accent);
+    border: 1px solid var(--navy-accent);
+}
+
+.mode-card.tv .badge {
+    background: rgba(255, 128, 0, 0.1);
+    color: var(--orange-primary);
+    border: 1px solid var(--orange-primary);
+}
+
+/* ===== FOOTER - SAMA DENGAN LOGIN FOOTER ANDA ===== */
+.footer {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 2px solid var(--green-light);
+    font-size: 12px;
+    color: #666;
+    font-family: 'Roboto', sans-serif;
+}
+
+.version {
+    opacity: 0.5;
+    margin-top: 10px;
+    font-size: 11px;
+}
+
+/* ===== WATERMARK - SAMA DENGAN WATERMARK ANDA ===== */
+.watermark {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.03;
+    pointer-events: none;
+    z-index: -1;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 120px;
+    font-weight: 900;
+    color: var(--navy-accent);
+    white-space: nowrap;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .container {
+        padding: 30px 20px;
+        margin: 20px;
+    }
+    
+    .mode-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .title {
+        font-size: 32px;
+    }
+    
+    .mode-name {
+        font-size: 24px;
+    }
+    
+    .icon-circle {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .icon-circle span {
+        font-size: 50px;
+    }
+}
+
+@media (max-width: 480px) {
+    .title {
+        font-size: 28px;
+    }
+    
+    .subtitle {
+        font-size: 14px;
+    }
+    
+    .mode-card {
+        padding: 30px 15px;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- WATERMARK - SAMA PERSIS DENGAN KODINGAN ANDA -->
+<div class="watermark">HENKATEN</div>
+
+<div class="container">
+    <!-- HEADER - SAMA PERSIS DENGAN LOGIN SCREEN ANDA -->
+    <div class="title">
+        HENKATEN <span>BOARD</span>
+    </div>
+    
+    <div class="subtitle">
+        Pilih Mode Akses - Management System
+    </div>
+    
+    <!-- GRID 2 KOLOM: ADMIN & TV -->
+    <div class="mode-grid">
+<!-- CARD ADMIN -->
+<div class="mode-card admin" onclick="window.location.href='henkatenadmin.html'">
+    <div class="icon-circle">
+        <span>👨‍💼</span>
+    </div>
+    <div class="mode-name">
+        ADMIN
+    </div>
+    <div class="mode-desc"></div>
+    <div class="badge">
+        FULL ACCESS - EDIT MODE
+    </div>
+</div>
+
+<!-- CARD TV DISPLAY -->
+<div class="mode-card tv" onclick="window.location.href='tv1.html'">
+    <div class="icon-circle">
+        <span>📺</span>
+    </div>
+    <div class="mode-name">
+        TV DISPLAY
+    </div>
+    <div class="mode-desc"></div>
+    <div class="badge">
+        VIEW ONLY - DISPLAY MODE
+    </div>
+</div>
+    
+    <!-- FOOTER - SAMA DENGAN LOGIN FOOTER ANDA -->
+    <div class="footer">
+        <div style="display: flex; align-items: center; justify-content: center; gap: 30px; margin-bottom: 15px;">
+            <span style="color: var(--navy-accent); font-weight: bold;"></span>
+            <span style="color: var(--orange-primary); font-weight: bold;"></span>
+        </div>
+        <div>
+            HENKATEN BOARD v1.0 | Management System
+        </div>
+        <div class="version">
+        </div>
+    </div>
+</div>
+
+<script>
+// ==================== SIMPLE SESSION CHECK ====================
+// Cek apakah sudah pernah login sebagai admin
+window.onload = function() {
+    const adminSession = localStorage.getItem('henkaten_admin_session');
+    const lastActive = localStorage.getItem('henkaten_last_active');
+    
+    // Kalau pernah login dalam 8 jam terakhir, kasih rekomendasi
+    if (adminSession && lastActive) {
+        const hoursDiff = (Date.now() - parseInt(lastActive)) / (1000 * 60 * 60);
+        
+        if (hoursDiff < 8) {
+            // Tampilkan rekomendasi halus di card admin
+            const adminCard = document.querySelector('.mode-card.admin .mode-desc');
+            if (adminCard) {
+                adminCard.innerHTML += '<br><span style="color: var(--green-primary); font-weight: bold; background: rgba(114, 158, 63, 0.1); padding: 4px 8px; border-radius: 4px; display: inline-block; margin-top: 8px;">✓ Session aktif, klik untuk lanjut</span>';
+            }
+        }
+    }
+    
+    console.log('HENKATEN BOARD - Select Mode');
+};
+</script>
+
+</body>
+</html>

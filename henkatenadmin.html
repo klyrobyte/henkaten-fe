@@ -1,0 +1,1939 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HENKATEN BOARD - ADMIN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Roboto+Condensed:wght@400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/idb-keyval@6/dist/umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+<style>
+:root {
+  --green:#2E7D32;--green-light:#729E3F;--green-pale:#A4C814;
+  --orange:#ff8000;--navy:#1F3C88;--blue:#4A90E2;
+  --white:#fff;--gray:#2E2E2E;--bg:#f0f2f5;--card:#fff;
+  --red:#e74c3c;--yellow:#f39c12;--purple:#8e44ad;
+  --radius:14px;--radius-sm:8px;
+  --shadow:0 2px 12px rgba(0,0,0,.10);--shadow-lg:0 8px 32px rgba(0,0,0,.18);
+  --header-h:64px;--bottom-h:64px;--tr:.22s cubic-bezier(.4,0,.2,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Roboto',sans-serif;background:var(--bg);color:var(--gray);min-height:100vh;overflow-x:hidden;padding-bottom:var(--bottom-h)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--green-light);border-radius:4px}
+
+/* LOGIN */
+.login-overlay{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,var(--green),var(--navy));display:flex;align-items:center;justify-content:center;transition:opacity var(--tr)}
+.login-overlay.hidden{opacity:0;pointer-events:none}
+.login-card{background:#fff;border-radius:20px;padding:36px 28px;width:90%;max-width:380px;box-shadow:var(--shadow-lg);animation:slideUp .4s ease}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.login-logo{text-align:center;margin-bottom:24px}
+.login-logo .brand{font-family:'Orbitron',sans-serif;font-size:24px;color:var(--navy)}
+.login-logo .brand span{color:var(--orange)}
+.login-logo .sub{font-size:13px;color:#888;margin-top:4px}
+.login-field{margin-bottom:16px}
+.login-field label{display:block;font-size:12px;font-weight:600;color:#666;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.login-field input{width:100%;padding:14px 16px;border:2px solid #e8e8e8;border-radius:10px;font-size:16px;transition:border-color var(--tr);background:#fafafa;color:var(--gray)}
+.login-field input:focus{outline:none;border-color:var(--green-light);background:#fff}
+.login-error{color:var(--red);font-size:13px;text-align:center;margin-bottom:12px;display:none}
+.login-btn{width:100%;padding:16px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--green-light),var(--green));color:#fff;font-size:16px;font-weight:700;cursor:pointer;font-family:'Roboto Condensed',sans-serif;letter-spacing:1px}
+
+/* HEADER */
+.app-header{position:fixed;top:0;left:0;right:0;z-index:1000;height:var(--header-h);background:var(--green);display:flex;align-items:center;padding:0 16px;gap:12px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.header-menu-btn{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.15);border:none;color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.header-title{flex:1;font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:var(--orange);letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-clock{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:#fff;background:rgba(0,0,0,.2);padding:6px 10px;border-radius:8px;flex-shrink:0;letter-spacing:1px}
+.header-factory-badge{background:var(--orange);color:#fff;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;font-family:'Roboto Condensed',sans-serif;flex-shrink:0;cursor:pointer}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:1000;height:var(--bottom-h);background:#fff;display:flex;align-items:stretch;box-shadow:0 -2px 16px rgba(0,0,0,.12);border-top:1px solid #eee}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:none;background:transparent;color:#aaa;font-size:10px;font-family:'Roboto Condensed',sans-serif;font-weight:600;cursor:pointer;gap:3px;text-transform:uppercase;position:relative}
+.nav-btn .nav-icon{font-size:20px;line-height:1}
+.nav-btn.active{color:var(--green)}
+.nav-btn.active::after{content:'';position:absolute;top:0;left:20%;right:20%;height:3px;background:var(--green);border-radius:0 0 3px 3px}
+.nav-btn .nav-badge{position:absolute;top:6px;right:calc(50% - 18px);background:var(--red);color:#fff;font-size:9px;min-width:16px;height:16px;border-radius:8px;display:none;align-items:center;justify-content:center;padding:0 4px;font-weight:700}
+.nav-btn .nav-badge.show{display:flex}
+
+/* PAGES */
+.main-content{padding-top:calc(var(--header-h) + 12px)}
+.page{display:none;padding:0 12px 16px}
+.page.active{display:block}
+
+/* CONTROLS */
+.shift-toggle-bar{display:flex;gap:8px;margin-bottom:16px;background:#fff;border-radius:var(--radius);padding:6px;box-shadow:var(--shadow)}
+.shift-toggle-btn{flex:1;padding:10px;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Roboto Condensed',sans-serif;letter-spacing:1px;transition:all var(--tr);color:#aaa;background:transparent}
+.shift-toggle-btn.active{background:var(--orange);color:#fff;box-shadow:0 2px 8px rgba(255,128,0,.4)}
+.date-bar{display:flex;align-items:center;gap:10px;background:#fff;border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.date-bar input[type="date"]{flex:1;border:none;font-size:15px;font-family:'Roboto',sans-serif;color:var(--gray);background:transparent;cursor:pointer}
+.date-bar input[type="date"]:focus{outline:none}
+.date-bar .date-label{font-size:11px;color:#aaa;font-weight:600;text-transform:uppercase}
+.factory-select-btn{background:var(--navy);color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Roboto Condensed',sans-serif}
+
+/* STATUS PANEL */
+.status-panel{background:linear-gradient(135deg,#0d1f3c,#1a3260);border-radius:var(--radius);padding:16px;margin-bottom:16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.status-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#4CAF50,#CDDC39,#FFC107,#F44336)}
+.status-panel-title{font-family:'Orbitron',sans-serif;font-size:11px;color:rgba(255,255,255,.7);letter-spacing:1.5px;margin-bottom:12px;text-align:center;text-transform:uppercase}
+.status-emot-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.emot-card{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 4px;text-align:center;transition:all var(--tr)}
+.emot-card.active-green{border-color:#4CAF50;background:rgba(76,175,80,.15);animation:glow-green 3s ease-in-out infinite}
+.emot-card.active-yellowgreen{border-color:#8BC34A;background:rgba(139,195,74,.15);animation:glow-yg 3s ease-in-out infinite}
+.emot-card.active-yellow{border-color:#FFC107;background:rgba(255,193,7,.15);animation:glow-yellow 3s ease-in-out infinite}
+.emot-card.active-red{border-color:#F44336;background:rgba(244,67,54,.18);animation:glow-red 3s ease-in-out infinite}
+@keyframes glow-green{0%,100%{box-shadow:0 0 6px rgba(76,175,80,.25)}50%{box-shadow:0 0 14px rgba(76,175,80,.55)}}
+@keyframes glow-yg{0%,100%{box-shadow:0 0 6px rgba(139,195,74,.25)}50%{box-shadow:0 0 14px rgba(139,195,74,.55)}}
+@keyframes glow-yellow{0%,100%{box-shadow:0 0 6px rgba(255,193,7,.25)}50%{box-shadow:0 0 14px rgba(255,193,7,.55)}}
+@keyframes glow-red{0%,100%{box-shadow:0 0 6px rgba(244,67,54,.25)}50%{box-shadow:0 0 14px rgba(244,67,54,.55)}}
+.emot-icon{font-size:24px;display:block;margin-bottom:4px;filter:grayscale(.8) opacity(.35);transition:filter var(--tr)}
+.emot-card[class*="active-"] .emot-icon{filter:none;animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.emot-label{font-family:'Roboto Condensed',sans-serif;font-size:8px;font-weight:700;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.3px;transition:color var(--tr)}
+.emot-card.active-green .emot-label{color:#81C784}
+.emot-card.active-yellowgreen .emot-label{color:#AED581}
+.emot-card.active-yellow .emot-label{color:#FFD54F}
+.emot-card.active-red .emot-label{color:#EF9A9A}
+.status-live-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px}
+.live-item{text-align:center;background:rgba(0,0,0,.2);border-radius:8px;padding:8px 4px}
+.live-value{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:700;color:#fff}
+.live-label{font-size:9px;color:rgba(255,255,255,.5);text-transform:uppercase;margin-top:2px;font-family:'Roboto Condensed',sans-serif}
+.status-chip{display:flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:20px;margin-top:10px;font-family:'Roboto Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:.8px}
+.chip-green{background:rgba(76,175,80,.25);color:#81C784;border:1px solid #4CAF50}
+.chip-yellowgreen{background:rgba(139,195,74,.2);color:#AED581;border:1px solid #8BC34A}
+.chip-yellow{background:rgba(255,193,7,.2);color:#FFD54F;border:1px solid #FFC107}
+.chip-red{background:rgba(244,67,54,.25);color:#EF9A9A;border:1px solid #F44336}
+
+/* SUMMARY GRID */
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.summary-card{background:var(--card);border-radius:var(--radius-sm);padding:14px 8px;text-align:center;box-shadow:var(--shadow);border-bottom:3px solid var(--green-pale)}
+.summary-card .s-val{font-family:'Orbitron',sans-serif;font-size:22px;font-weight:700;color:var(--navy)}
+.summary-card .s-lbl{font-size:9px;color:#888;text-transform:uppercase;font-weight:700;margin-top:2px;font-family:'Roboto Condensed',sans-serif;letter-spacing:.3px}
+.summary-card:nth-child(3){border-bottom-color:var(--red)}
+.summary-card:nth-child(3) .s-val{color:var(--red)}
+.summary-card:nth-child(4){border-bottom-color:var(--red)}
+.summary-card:nth-child(4) .s-val{color:var(--red)}
+.summary-card:nth-child(6){border-bottom-color:var(--purple)}
+.summary-card:nth-child(6) .s-val{color:var(--purple)}
+
+/* SECTION */
+.section-title{font-family:'Roboto Condensed',sans-serif;font-size:13px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.section-title::after{content:'';flex:1;height:1px;background:#e0e0e0}
+.group-label{background:linear-gradient(135deg,var(--green),var(--navy));color:#fff;padding:10px 16px;border-radius:var(--radius);font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;margin-bottom:10px;text-align:center;letter-spacing:1px}
+.key-persons-wrap{background:linear-gradient(135deg,#00338c,#1565C0);border:2px solid var(--orange);border-radius:var(--radius);padding:14px;margin-bottom:16px}
+
+/* MACHINE GRID */
+.machine-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:10px}
+@media(min-width:480px){.machine-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:700px){.machine-grid{grid-template-columns:repeat(4,1fr)}}
+
+/* MACHINE CARD */
+.machine-card{background:var(--card);border-radius:var(--radius-sm);padding:10px 8px;box-shadow:var(--shadow);border:1.5px solid var(--green-pale);position:relative;transition:all var(--tr);cursor:pointer;overflow:hidden}
+.machine-card.has-problem{border-color:var(--red);box-shadow:0 0 12px rgba(231,76,60,.3)}
+.machine-card .mc-name{font-size:11px;font-weight:700;text-align:center;margin-bottom:6px;margin-top:20px;font-family:'Roboto Condensed',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--gray)}
+.machine-card .mc-photo{width:100%;height:70px;border-radius:6px;background:#f5f5f5;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:8px;position:relative;border:1px dashed #ccc;cursor:pointer}
+.machine-card .mc-photo img{width:100%;height:100%;object-fit:cover;border-radius:5px}
+.machine-card .mc-photo.empty::after{content:'📷';font-size:20px;opacity:.3}
+.machine-card .mc-circles{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
+.mc-status-sel{width:100%;padding:5px 6px;border-radius:6px;border:1px solid #ddd;font-size:11px;font-family:'Roboto',sans-serif;cursor:pointer;margin-top:6px;background:#fafafa;color:var(--gray)}
+
+/* 4M LIGHTS — top-left corner dots */
+.mc-lights{position:absolute;top:6px;left:6px;display:flex;gap:3px;z-index:2;flex-wrap:wrap;max-width:60%}
+.mc-light{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(0,0,0,.15);flex-shrink:0}
+/* 4M colour mapping:
+   Man (absen)  = RED
+   Machine      = BLUE (navy)
+   Material     = YELLOW/ORANGE
+   Method       = GREEN
+*/
+.mc-light.l-man     {background:var(--red)}
+.mc-light.l-machine {background:var(--navy)}
+.mc-light.l-material{background:var(--yellow)}
+.mc-light.l-method  {background:var(--green-light)}
+
+/* CIRCLE + NAME BELOW */
+.circle-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.circle{width:44px;height:44px;border-radius:50%;background:#f0f0f0;border:2px solid var(--green-pale);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0;transition:all var(--tr);position:relative}
+.circle:active{transform:scale(.9)}
+.circle img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.circle.has-image{border-color:var(--green-light)}
+/* initials fallback inside circle */
+.circle-initials{font-family:'Roboto Condensed',sans-serif;font-size:11px;font-weight:800;color:#fff;width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.shift-a-init{background:linear-gradient(135deg,var(--green-pale),var(--green-light))}
+.shift-b-init{background:linear-gradient(135deg,#1565C0,var(--navy))}
+/* name label BELOW circle */
+.circle-label{font-size:7px;font-weight:700;font-family:'Roboto Condensed',sans-serif;color:var(--gray);text-align:center;max-width:46px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;background:rgba(255,255,255,.85);border-radius:4px;padding:1px 3px;margin-top:1px}
+/* absent styling — darken circle */
+.circle.is-absent{border:2px solid var(--red) !important;box-shadow:0 0 6px rgba(231,76,60,.5) !important}
+.circle.is-absent img{filter:grayscale(1) brightness(.4);opacity:.65}
+.circle.is-absent .circle-initials{filter:grayscale(1) brightness(.5)}
+/* substitute — orange dashed */
+.circle.is-substitute{border:2px dashed var(--orange) !important;box-shadow:0 0 6px rgba(255,128,0,.5) !important}
+.kp-circle .circle{width:56px;height:56px}
+.kp-circle .circle-label{max-width:58px;font-size:7px}
+
+/* FORMS */
+.log-form-card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.log-form-card h3{font-family:'Roboto Condensed',sans-serif;font-size:15px;font-weight:700;color:var(--green);margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.form-row.single{grid-template-columns:1fr}
+.form-row.triple{grid-template-columns:1fr 1fr 1fr}
+.field-group{display:flex;flex-direction:column;gap:4px}
+.field-group label{font-size:11px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.4px}
+.field-group input,.field-group select,.field-group textarea{padding:11px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:14px;font-family:'Roboto',sans-serif;color:var(--gray);background:#fafafa;transition:border-color var(--tr);-webkit-appearance:none}
+.field-group input:focus,.field-group select:focus,.field-group textarea:focus{outline:none;border-color:var(--green-light);background:#fff}
+.field-group textarea{resize:vertical;min-height:72px}
+.btn-primary{width:100%;padding:15px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--green-light),var(--green));color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:'Roboto Condensed',sans-serif;letter-spacing:1px;transition:all var(--tr);margin-top:8px}
+.btn-secondary{padding:10px 16px;border:2px solid var(--green);border-radius:10px;background:transparent;color:var(--green);font-size:13px;font-weight:700;cursor:pointer;font-family:'Roboto Condensed',sans-serif}
+.btn-danger{padding:8px 14px;border:none;border-radius:8px;background:var(--red);color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:'Roboto Condensed',sans-serif}
+.btn-sm{padding:6px 12px;border-radius:6px;border:none;font-size:11px;font-weight:700;cursor:pointer;font-family:'Roboto Condensed',sans-serif}
+.btn-close{background:#27ae60;color:#fff}
+.btn-reopen{background:#e67e22;color:#fff}
+.btn-edit{background:var(--blue);color:#fff}
+.btn-del{background:var(--red);color:#fff}
+
+/* LOG CARDS */
+.log-card{background:var(--card);border-radius:var(--radius-sm);padding:14px;margin-bottom:10px;box-shadow:var(--shadow);border-left:4px solid var(--green-pale)}
+.log-card.open{border-left-color:var(--red)}
+.log-card.closed{border-left-color:#27ae60}
+.log-card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.log-card-title{font-weight:700;font-size:14px;color:var(--gray)}
+.log-card-badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;font-family:'Roboto Condensed',sans-serif;flex-shrink:0}
+.badge-open{background:var(--red);color:#fff}
+.badge-closed{background:#27ae60;color:#fff}
+.badge-ongoing{background:var(--orange);color:#fff}
+.log-card-meta{font-size:12px;color:#888;margin-bottom:8px;display:flex;gap:12px;flex-wrap:wrap}
+.log-card-type-badge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700;font-family:'Roboto Condensed',sans-serif}
+.type-man{background:var(--red);color:#fff}
+.type-material{background:var(--yellow);color:#fff}
+.type-machine{background:var(--navy);color:#fff}
+.type-method{background:var(--green-light);color:#fff}
+.log-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid #f0f0f0}
+
+/* ATTENDANCE CHART */
+.attendance-chart-wrap{background:var(--card);border-radius:var(--radius);padding:20px;margin-bottom:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:16px}
+.chart-container{position:relative;width:180px;height:180px}
+.chart-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.chart-center .cv{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:700;color:var(--green)}
+.chart-center .cl{font-size:11px;color:#888}
+.legend-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gray)}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.attendance-input-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.absen-bar{background:#e0e0e0;border-radius:20px;overflow:hidden;height:28px;margin-top:12px}
+.absen-fill{background:var(--green-light);height:100%;display:flex;align-items:center;padding:0 12px;font-size:12px;font-weight:700;color:#fff;transition:width .5s ease;min-width:60px}
+
+/* ABSEN CONNECTED INFO BOX */
+.absen-sync-box{background:linear-gradient(135deg,rgba(46,125,50,.08),rgba(114,158,63,.06));border:1.5px solid var(--green-light);border-radius:var(--radius-sm);padding:12px;margin-bottom:12px;font-size:12px;color:var(--green)}
+.absen-sync-box strong{font-size:13px}
+
+/* REPORT */
+.report-scroll{overflow-x:auto;border-radius:var(--radius-sm);box-shadow:var(--shadow);margin-bottom:16px}
+.report-table{width:100%;border-collapse:collapse;font-size:11px;min-width:800px;background:#fff}
+.report-table th{background:var(--green);color:#fff;padding:10px 8px;text-align:left;position:sticky;top:0;z-index:2;font-family:'Roboto Condensed',sans-serif;font-weight:700;white-space:nowrap}
+.report-table td{padding:8px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+.report-table tr:nth-child(even){background:rgba(114,158,63,.04)}
+.report-table tr.row-open{background:rgba(231,76,60,.05)}
+.report-actions-bar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+
+/* SETTINGS */
+.settings-section{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.settings-section h3{font-family:'Roboto Condensed',sans-serif;font-size:15px;font-weight:700;color:var(--green);margin:0 0 14px}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f0f0f0}
+.settings-row:last-child{border-bottom:none}
+.settings-row .sr-label{font-size:14px;color:var(--gray);font-weight:500}
+.settings-row .sr-sub{font-size:11px;color:#aaa;margin-top:2px}
+.settings-btn{padding:9px 16px;border-radius:8px;border:none;font-size:13px;font-weight:700;cursor:pointer;font-family:'Roboto Condensed',sans-serif}
+.settings-btn.green{background:var(--green-light);color:#fff}
+.settings-btn.blue{background:var(--blue);color:#fff}
+.settings-btn.orange{background:var(--orange);color:#fff}
+.settings-btn.red{background:var(--red);color:#fff}
+.settings-btn.navy{background:var(--navy);color:#fff}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal-sheet{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:600px;max-height:85vh;overflow-y:auto;padding:0 0 env(safe-area-inset-bottom,16px);animation:sheetUp .3s ease}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-sheet-handle{width:40px;height:4px;background:#ddd;border-radius:2px;margin:12px auto 0}
+.modal-sheet-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 12px;border-bottom:1px solid #f0f0f0}
+.modal-sheet-header h3{font-family:'Roboto Condensed',sans-serif;font-size:17px;font-weight:700;color:var(--gray);margin:0}
+.modal-sheet-close{width:32px;height:32px;border-radius:50%;background:#f0f0f0;border:none;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.modal-sheet-body{padding:16px 20px}
+
+/* DRAWER */
+.drawer-overlay{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.5);display:none}
+.drawer-overlay.show{display:block}
+.drawer-menu{position:fixed;left:0;top:0;bottom:0;width:280px;z-index:4001;background:#fff;box-shadow:var(--shadow-lg);transform:translateX(-100%);transition:transform var(--tr);overflow-y:auto}
+.drawer-menu.open{transform:translateX(0)}
+.drawer-header{background:var(--green);padding:24px 20px 20px}
+.drawer-header .dh-logo{font-family:'Orbitron',sans-serif;font-size:18px;color:var(--orange);font-weight:700}
+.drawer-header .dh-user{font-size:12px;color:rgba(255,255,255,.8);margin-top:8px}
+.drawer-nav{padding:8px 0}
+.drawer-item{display:flex;align-items:center;gap:14px;padding:14px 20px;font-size:14px;font-weight:500;color:var(--gray);cursor:pointer;transition:background var(--tr);border:none;background:transparent;width:100%;text-align:left}
+.drawer-item:hover{background:#f5f5f5}
+.drawer-item .di-icon{font-size:20px;width:24px;text-align:center}
+.drawer-item.active{color:var(--green);font-weight:700;background:rgba(46,125,50,.08)}
+.drawer-divider{height:1px;background:#f0f0f0;margin:8px 0}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(var(--bottom-h) + 16px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--gray);color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:500;white-space:nowrap;z-index:9000;opacity:0;transition:all var(--tr);pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+.toast.info{background:var(--navy)}
+
+/* LOADING */
+.loading-overlay{position:fixed;inset:0;z-index:8000;background:rgba(255,255,255,.85);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.loading-overlay.show{display:flex}
+.loading-spinner{width:40px;height:40px;border:4px solid #f0f0f0;border-top-color:var(--green-light);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:14px;color:var(--green);font-weight:600}
+
+/* ORG */
+.org-preview-card{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-bottom:16px}
+.org-preview-placeholder{padding:32px;text-align:center;color:#aaa;font-size:14px;cursor:pointer}
+.org-preview-placeholder .op-icon{font-size:36px;margin-bottom:8px}
+
+/* FAB */
+.fab{position:fixed;bottom:calc(var(--bottom-h)+16px);right:16px;z-index:900;width:52px;height:52px;border-radius:50%;background:var(--orange);border:none;color:#fff;font-size:24px;cursor:pointer;box-shadow:0 4px 16px rgba(255,128,0,.4);display:none;align-items:center;justify-content:center}
+.fab.show{display:flex}
+
+/* MACHINE DETAIL */
+.machine-detail-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.machine-detail-photo{width:80px;height:80px;border-radius:12px;overflow:hidden;background:#f5f5f5;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:30px;color:#ddd;border:2px dashed #ddd;cursor:pointer}
+.machine-detail-photo img{width:100%;height:100%;object-fit:cover}
+.machine-detail-info{flex:1}
+.machine-detail-info h4{margin:0 0 6px;font-size:16px;font-weight:700;color:var(--gray)}
+.chip{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;font-family:'Roboto Condensed',sans-serif}
+
+/* 4M LEGEND */
+.legend-4m{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;padding:8px 12px;background:#f8f9fa;border-radius:8px}
+.legend-4m-item{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;font-family:'Roboto Condensed',sans-serif;color:#555}
+.l4m-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+
+@media(min-width:768px){
+  :root{--header-h:70px}
+  .main-content{max-width:900px;margin:0 auto}
+  .page{padding:0 20px 20px}
+  .summary-grid{grid-template-columns:repeat(6,1fr)}
+  .form-row{grid-template-columns:1fr 1fr 1fr}
+  .attendance-input-grid{grid-template-columns:repeat(4,1fr)}
+}
+.empty-state{text-align:center;padding:40px 20px;color:#bbb}
+.empty-state .es-icon{font-size:48px;margin-bottom:12px}
+.empty-state .es-text{font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay"><div class="loading-spinner"></div><div class="loading-text">Loading...</div></div>
+<div class="toast" id="toastMsg"></div>
+
+<!-- LOGIN -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="brand">HENKATEN <span>BOARD</span></div>
+      <div class="sub">Admin Management System</div>
+    </div>
+    <div class="login-field">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="Enter username" autocomplete="username">
+    </div>
+    <div class="login-field">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password">
+    </div>
+    <div class="login-error" id="loginError">❌ Username atau password salah!</div>
+    <button class="login-btn" onclick="doLogin()">LOGIN</button>
+  </div>
+</div>
+
+<!-- DRAWER -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer-menu" id="drawerMenu">
+  <div class="drawer-header">
+    <div class="dh-logo">HENKATEN BOARD</div>
+    <div class="dh-user" id="drawerUser">Admin</div>
+  </div>
+  <div class="drawer-nav">
+    <button class="drawer-item active" onclick="navTo('dashboard');closeDrawer()"><span class="di-icon">🏠</span>Dashboard</button>
+    <button class="drawer-item" onclick="navTo('machines');closeDrawer()"><span class="di-icon">⚙️</span>Mesin &amp; Member</button>
+    <button class="drawer-item" onclick="navTo('log');closeDrawer()"><span class="di-icon">📝</span>Problem Log</button>
+    <button class="drawer-item" onclick="navTo('attendance');closeDrawer()"><span class="di-icon">👥</span>Kehadiran</button>
+    <button class="drawer-item" onclick="navTo('report');closeDrawer()"><span class="di-icon">📊</span>Laporan</button>
+    <div class="drawer-divider"></div>
+    <button class="drawer-item" onclick="navTo('settings');closeDrawer()"><span class="di-icon">⚙️</span>Pengaturan</button>
+    <button class="drawer-item" onclick="if(confirm('Logout?')){doLogout()}"><span class="di-icon">🚪</span>Logout</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="app-header">
+  <button class="header-menu-btn" onclick="openDrawer()">☰</button>
+  <div class="header-title" id="headerTitle">HENKATEN BOARD</div>
+  <div class="header-clock" id="headerClock">00:00:00</div>
+  <div class="header-factory-badge" id="headerFactory" onclick="showFactoryPicker()">F2</div>
+</div>
+
+<div class="main-content">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="date-bar">
+    <div class="date-label">📅</div>
+    <input type="date" id="tanggalHari" onchange="loadAllData()">
+    <button class="factory-select-btn" onclick="showFactoryPicker()">🏭</button>
+  </div>
+  <div class="shift-toggle-bar">
+    <button class="shift-toggle-btn active" id="shiftBtnA" onclick="switchShift('A')">SHIFT A</button>
+    <button class="shift-toggle-btn" id="shiftBtnB" onclick="switchShift('B')">SHIFT B</button>
+  </div>
+
+  <!-- 4M Legend -->
+  <div class="legend-4m">
+    <div class="legend-4m-item"><div class="l4m-dot" style="background:var(--red)"></div>Man (Absen)</div>
+    <div class="legend-4m-item"><div class="l4m-dot" style="background:var(--navy)"></div>Machine</div>
+    <div class="legend-4m-item"><div class="l4m-dot" style="background:var(--yellow)"></div>Material</div>
+    <div class="legend-4m-item"><div class="l4m-dot" style="background:var(--green-light)"></div>Method</div>
+  </div>
+
+  <div class="status-panel">
+    <div class="status-panel-title">📊 Status Keseluruhan</div>
+    <div class="status-emot-row">
+      <div class="emot-card" id="ec-green"><span class="emot-icon">🟢</span><div class="emot-label">AMAN</div></div>
+      <div class="emot-card" id="ec-yg"><span class="emot-icon">🟡</span><div class="emot-label">RINGAN</div></div>
+      <div class="emot-card" id="ec-yellow"><span class="emot-icon">⚠️</span><div class="emot-label">KHUSUS</div></div>
+      <div class="emot-card" id="ec-red"><span class="emot-icon">🔴</span><div class="emot-label">BAHAYA</div></div>
+    </div>
+    <div class="status-chip chip-green" id="statusChip">⏳ Loading...</div>
+    <div class="status-live-row">
+      <div class="live-item"><div class="live-value" id="liveAbsen">-</div><div class="live-label">Absen MP</div></div>
+      <div class="live-item"><div class="live-value" id="liveMCProblem">-</div><div class="live-label">MC Problem</div></div>
+      <div class="live-item"><div class="live-value" id="liveLogOpen">-</div><div class="live-label">Log Open</div></div>
+    </div>
+  </div>
+
+  <div class="section-title">Report Summary</div>
+  <div class="summary-grid">
+    <div class="summary-card"><div class="s-val" id="sTotalMC">0</div><div class="s-lbl">Total MC</div></div>
+    <div class="summary-card"><div class="s-val" id="sNormal">0</div><div class="s-lbl">Normal</div></div>
+    <div class="summary-card"><div class="s-val" id="sProblem">0</div><div class="s-lbl">Problem</div></div>
+    <div class="summary-card"><div class="s-val" id="sMan">0</div><div class="s-lbl">Man</div></div>
+    <div class="summary-card"><div class="s-val" id="sMachine">0</div><div class="s-lbl">Machine</div></div>
+    <div class="summary-card"><div class="s-val" id="sMethod">0</div><div class="s-lbl">Method</div></div>
+  </div>
+
+  <div class="section-title">Struktur Organisasi</div>
+  <div class="org-preview-card" id="orgCard" onclick="uploadOrgPhoto()">
+    <div class="org-preview-placeholder" id="orgPlaceholder"><div class="op-icon">🏢</div><div>Tap untuk upload foto struktur organisasi</div></div>
+  </div>
+  <input type="file" accept="image/*" id="orgUploadInput" style="display:none" onchange="handleOrgUpload(this)">
+
+  <div class="section-title">Diagram Kehadiran</div>
+  <div class="attendance-chart-wrap">
+    <div class="chart-container">
+      <canvas id="myChart"></canvas>
+      <div class="chart-center"><div class="cv" id="centerValue">0/0</div><div class="cl">MP</div></div>
+    </div>
+    <div class="legend-grid">
+      <div class="legend-item"><span class="leg-dot" style="background:#729E3F"></span>MP Hadir</div>
+      <div class="legend-item"><span class="leg-dot" style="background:#e74c3c"></span>MP Absen</div>
+      <div class="legend-item"><span class="leg-dot" style="background:#1F3C88"></span>SPV Cuti</div>
+      <div class="legend-item"><span class="leg-dot" style="background:#5dade2"></span>SPV Sakit</div>
+      <div class="legend-item"><span class="leg-dot" style="background:#ff8000"></span>SPV Ijin</div>
+      <div class="legend-item"><span class="leg-dot" style="background:#ff69b4"></span>OP Cuti</div>
+      <div class="legend-item"><span class="leg-dot" style="background:#8e44ad"></span>OP Sakit</div>
+      <div class="legend-item"><span class="leg-dot" style="background:#f1c40f"></span>OP Ijin</div>
+    </div>
+    <div style="width:100%"><div class="absen-bar"><div class="absen-fill" id="absenFill" style="width:0%">0%</div></div></div>
+  </div>
+</div>
+
+<!-- MACHINES -->
+<div class="page" id="page-machines">
+  <div class="shift-toggle-bar">
+    <button class="shift-toggle-btn active" id="shiftBtnA2" onclick="switchShift('A')">SHIFT A</button>
+    <button class="shift-toggle-btn" id="shiftBtnB2" onclick="switchShift('B')">SHIFT B</button>
+  </div>
+  <div class="legend-4m">
+    <div class="legend-4m-item"><div class="l4m-dot" style="background:var(--red)"></div>Man (Absen)</div>
+    <div class="legend-4m-item"><div class="l4m-dot" style="background:var(--navy)"></div>Machine</div>
+    <div class="legend-4m-item"><div class="l4m-dot" style="background:var(--yellow)"></div>Material</div>
+    <div class="legend-4m-item"><div class="l4m-dot" style="background:var(--green-light)"></div>Method</div>
+  </div>
+  <div id="keyPersonsContainer"></div>
+  <div id="machineContainer"></div>
+</div>
+
+<!-- LOG -->
+<div class="page" id="page-log">
+  <div class="log-form-card">
+    <h3>➕ Tambah Problem Log</h3>
+    <div class="form-row">
+      <div class="field-group"><label>Tipe Problem</label>
+        <select id="logJenis">
+          <option value="">-- Pilih --</option>
+          <option value="Man">Man</option>
+          <option value="Material">Material</option>
+          <option value="Machine">Machine</option>
+          <option value="Method">Method</option>
+        </select>
+      </div>
+      <div class="field-group"><label>Lokasi / Mesin</label>
+        <select id="logLokasi"><option value="">-- Pilih Mesin --</option></select>
+      </div>
+    </div>
+    <div class="form-row triple">
+      <div class="field-group"><label>Waktu Mulai</label><input type="time" id="logWaktuMulai" value="08:00"></div>
+      <div class="field-group"><label>Waktu Selesai</label><input type="time" id="logWaktuSelesai"></div>
+      <div class="field-group"><label>Status</label>
+        <select id="logStatus"><option value="open">Open</option><option value="closed">Closed</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field-group"><label>PIC</label><input type="text" id="logPIC" placeholder="Nama PIC"></div>
+      <div class="field-group"><label>Penyebab</label><input type="text" id="logCause" placeholder="Root cause"></div>
+    </div>
+    <div class="form-row single">
+      <div class="field-group"><label>Deskripsi Masalah</label><textarea id="logDeskripsi" placeholder="Detail masalah..."></textarea></div>
+    </div>
+    <div class="form-row single">
+      <div class="field-group"><label>Countermeasure</label><input type="text" id="logCounter" placeholder="Tindakan perbaikan"></div>
+    </div>
+    <button class="btn-primary" onclick="tambahLog()">💾 Tambah Log</button>
+  </div>
+  <div class="section-title">Daftar Log Hari Ini</div>
+  <div id="logList"><div class="empty-state"><div class="es-icon">📋</div><div class="es-text">Belum ada log hari ini</div></div></div>
+</div>
+
+<!-- ATTENDANCE -->
+<div class="page" id="page-attendance">
+  <div class="shift-toggle-bar">
+    <button class="shift-toggle-btn active" id="shiftBtnA3" onclick="switchShift('A')">SHIFT A</button>
+    <button class="shift-toggle-btn" id="shiftBtnB3" onclick="switchShift('B')">SHIFT B</button>
+  </div>
+
+  <!-- Sync info from member management -->
+  <div class="absen-sync-box" id="absenSyncInfo" style="display:none">
+    <strong>📡 Data dari Member Management</strong><br>
+    <span id="absenSyncDetail">Sinkronisasi otomatis</span>
+  </div>
+
+  <div class="log-form-card">
+    <h3>👥 Input Kehadiran</h3>
+    <div class="attendance-input-grid">
+      <div class="field-group"><label>MP Hadir</label><input type="number" id="mpHadir" placeholder="0" min="0" onchange="handleInput(this)"></div>
+      <div class="field-group"><label>MP Absen</label><input type="number" id="mpBelum" placeholder="0" min="0" onchange="handleInput(this)"></div>
+      <div class="field-group"><label>SPV Cuti</label><input type="number" id="pCuti" placeholder="0" min="0" onchange="handleInput(this)"></div>
+      <div class="field-group"><label>SPV Sakit</label><input type="number" id="pSakit" placeholder="0" min="0" onchange="handleInput(this)"></div>
+      <div class="field-group"><label>SPV Ijin</label><input type="number" id="pIjin" placeholder="0" min="0" onchange="handleInput(this)"></div>
+      <div class="field-group"><label>OP Cuti</label><input type="number" id="oCuti" placeholder="0" min="0" onchange="handleInput(this)"></div>
+      <div class="field-group"><label>OP Sakit</label><input type="number" id="oSakit" placeholder="0" min="0" onchange="handleInput(this)"></div>
+      <div class="field-group"><label>OP Ijin</label><input type="number" id="oIjin" placeholder="0" min="0" onchange="handleInput(this)"></div>
+    </div>
+    <button class="btn-primary" style="margin-top:14px" onclick="buatDiagram()">🔄 Update Diagram</button>
+  </div>
+</div>
+
+<!-- REPORT -->
+<div class="page" id="page-report">
+  <div class="report-actions-bar">
+    <button class="settings-btn green" onclick="generateDetailedReport()">🔄 Refresh</button>
+    <button class="settings-btn blue" onclick="exportDetailedReport()">📤 Export Excel</button>
+    <button class="settings-btn navy" onclick="exportData()">💾 Backup</button>
+  </div>
+  <div class="report-scroll">
+    <table class="report-table">
+      <thead><tr>
+        <th>#</th><th>Tanggal</th>
+        <th style="background:#e67e22">Mulai</th><th style="background:#e67e22">Selesai</th>
+        <th style="background:#e67e22">Durasi</th><th style="background:#e67e22">Status</th>
+        <th>Shift</th><th>Factory</th><th>Mesin</th><th>Tipe</th>
+        <th>Deskripsi</th><th>PIC</th><th>Aksi</th>
+      </tr></thead>
+      <tbody id="reportTableBody"></tbody>
+    </table>
+  </div>
+  <div class="empty-state" id="reportEmpty" style="display:none"><div class="es-icon">📊</div><div class="es-text">Belum ada laporan hari ini</div></div>
+</div>
+
+<!-- SETTINGS -->
+<div class="page" id="page-settings">
+  <div class="settings-section">
+    <h3>🏭 Factory &amp; Shift</h3>
+    <div class="settings-row">
+      <div><div class="sr-label">Factory</div><div class="sr-sub" id="settingsFactory">Factory 2</div></div>
+      <button class="settings-btn orange" onclick="showFactoryPicker()">Ganti</button>
+    </div>
+    <div class="settings-row">
+      <div><div class="sr-label">Shift Aktif</div><div class="sr-sub" id="settingsShift">Shift A</div></div>
+      <div style="display:flex;gap:8px">
+        <button class="settings-btn green" onclick="switchShift('A')">A</button>
+        <button class="settings-btn blue" onclick="switchShift('B')">B</button>
+      </div>
+    </div>
+  </div>
+  <div class="settings-section">
+    <h3>📂 Data Management</h3>
+    <div class="settings-row">
+      <div><div class="sr-label">Export Data</div><div class="sr-sub">Simpan semua data ke file JSON</div></div>
+      <button class="settings-btn green" onclick="exportData()">Export</button>
+    </div>
+    <div class="settings-row">
+      <div><div class="sr-label">Import Data</div><div class="sr-sub">Muat data dari file JSON</div></div>
+      <button class="settings-btn blue" onclick="importData()">Import</button>
+    </div>
+    <div class="settings-row">
+      <div><div class="sr-label">Export Excel</div><div class="sr-sub">Laporan problem dalam format Excel</div></div>
+      <button class="settings-btn navy" onclick="exportDetailedReport()">Excel</button>
+    </div>
+  </div>
+  <div class="settings-section">
+    <h3>🔗 Navigasi</h3>
+    <div class="settings-row">
+      <div><div class="sr-label">Daily Assignment</div><div class="sr-sub">Halaman penugasan harian</div></div>
+      <button class="settings-btn navy" onclick="window.location.href='dailyassignment.html'">Buka</button>
+    </div>
+    <div class="settings-row">
+      <div><div class="sr-label">Member Management</div><div class="sr-sub">Kelola data member &amp; mesin</div></div>
+      <button class="settings-btn orange" onclick="window.location.href='membermanagement.html'">Buka</button>
+    </div>
+    <div class="settings-row">
+      <div><div class="sr-label">TV Display</div><div class="sr-sub">Buka tampilan TV</div></div>
+      <button class="settings-btn green" onclick="window.open('tv1.html','_blank')">Buka</button>
+    </div>
+  </div>
+  <div class="settings-section">
+    <h3>🔐 Akun</h3>
+    <div class="settings-row">
+      <div><div class="sr-label">Logout</div><div class="sr-sub">Keluar dari sesi admin</div></div>
+      <button class="settings-btn red" onclick="if(confirm('Logout?'))doLogout()">Logout</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main-content -->
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-dashboard" onclick="navTo('dashboard')"><span class="nav-icon">🏠</span>Dashboard</button>
+  <button class="nav-btn" id="nav-machines" onclick="navTo('machines')"><span class="nav-icon">⚙️</span>Mesin</button>
+  <button class="nav-btn" id="nav-log" onclick="navTo('log')"><span class="nav-icon">📝</span>Log<span class="nav-badge" id="logBadge">0</span></button>
+  <button class="nav-btn" id="nav-attendance" onclick="navTo('attendance')"><span class="nav-icon">👥</span>Absen</button>
+  <button class="nav-btn" id="nav-report" onclick="navTo('report')"><span class="nav-icon">📊</span>Laporan</button>
+</nav>
+
+<button class="fab" id="fabBtn" onclick="scrollToLogForm()">＋</button>
+
+<!-- MACHINE SHEET -->
+<div class="modal-overlay" id="machineSheet">
+  <div class="modal-sheet">
+    <div class="modal-sheet-handle"></div>
+    <div class="modal-sheet-header"><h3 id="machineSheetTitle">Detail Mesin</h3><button class="modal-sheet-close" onclick="closeSheet('machineSheet')">✕</button></div>
+    <div class="modal-sheet-body" id="machineSheetBody"></div>
+  </div>
+</div>
+
+<!-- FACTORY PICKER -->
+<div class="modal-overlay" id="factorySheet">
+  <div class="modal-sheet">
+    <div class="modal-sheet-handle"></div>
+    <div class="modal-sheet-header"><h3>Pilih Factory</h3><button class="modal-sheet-close" onclick="closeSheet('factorySheet')">✕</button></div>
+    <div class="modal-sheet-body">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <button class="btn-primary" onclick="setFactory('Factory 2');closeSheet('factorySheet')">🏭 Factory 2</button>
+        <button class="btn-primary" style="background:linear-gradient(135deg,var(--navy),var(--blue))" onclick="setFactory('Factory 3 & 4');closeSheet('factorySheet')">🏭 Factory 3 &amp; 4</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CIRCLE SHEET -->
+<div class="modal-overlay" id="circleSheet">
+  <div class="modal-sheet">
+    <div class="modal-sheet-handle"></div>
+    <div class="modal-sheet-header"><h3 id="circleSheetTitle">Member</h3><button class="modal-sheet-close" onclick="closeSheet('circleSheet')">✕</button></div>
+    <div class="modal-sheet-body" id="circleSheetBody"></div>
+  </div>
+</div>
+
+<script>
+// ===========================
+// STATIC CONFIG (mesin & slot count — tidak berubah)
+// ===========================
+const factoryConfig = {
+  "Factory 2": [
+    { title:"Key Persons", machines:["GL","TL Resin","TL Assy (1)","TL Assy (2)","KY Resin","KY Assy (1)","KY Assy (2)"] },
+    { title:"Resin Injection", machines:["#01-2500T","#02-3500T","#03-3500T","#04-2500T","#05-3500T","#06-2500T","#07-2500T","#08-2500T","Crane 30T","Trans. Part","Trans. Matl"] },
+    { title:"Robot Assembly", machines:["Robot 1","Robot 2","Robot 3","Robot 4","Robot 5","Quality"] },
+    { title:"SPS & Setting", machines:["SPS","Setting FG","Repair Part"] },
+    { title:"Position & Final Check", machines:["Pos 1","Pos 2","Pos 3","Final Check","Setting Fax","Repair Part","Trans. Child Part"] }
+  ],
+  "Factory 3 & 4": [
+    { title:"Key Persons", machines:["GL","TL Resin 1","TL Resin 2","KY Resin"] },
+    { title:"Factory 3 - Resin Injection", machines:["#01-1300T","#02-1300T","Q/Gate D.G.","#03-1300T","#04-1050T","#05-2500T","#06-1600T","#07-2500T","Assy #07&#08","#08-2500T","#09-1600T","#10-1600T","#10&13-650T","#14-650T","MC Vibration","Crane 18T","Crane 7.5T","Trans. Matl","Trans. Part","Trans.Box"] },
+    { title:"Factory 4 - Resin Injection", machines:["#01-350T","#08-350T","Crane&Matl","Assy 1","Assy 2","Assy 3"] }
+  ]
+};
+const circleCountConfig = {
+  "Factory 2": {
+    "Key Persons":{"GL":1,"TL Resin":1,"TL Assy (1)":1,"TL Assy (2)":1,"KY Resin":1,"KY Assy (1)":1,"KY Assy (2)":1},
+    "Resin Injection":{"#01-2500T":3,"#02-3500T":2,"#03-3500T":1,"#04-2500T":1,"#05-3500T":1,"#06-2500T":2,"#07-2500T":1,"#08-2500T":1,"Crane 30T":2,"Trans. Part":2,"Trans. Matl":2},
+    "Robot Assembly":{"Robot 1":2,"Robot 2":2,"Robot 3":1,"Robot 4":2,"Robot 5":2,"Quality":1},
+    "SPS & Setting":{"SPS":2,"Setting FG":2,"Repair Part":1},
+    "Position & Final Check":{"Pos 1":1,"Pos 2":1,"Pos 3":1,"Final Check":2,"Setting Fax":1,"Repair Part":1,"Trans. Child Part":1}
+  },
+  "Factory 3 & 4": {
+    "Key Persons":{"GL":1,"TL Resin 1":1,"TL Resin 2":1,"KY Resin":1},
+    "Factory 3 - Resin Injection":{"#01-1300T":3,"#02-1300T":2,"Q/Gate D.G.":1,"#03-1300T":1,"#04-1050T":1,"#05-2500T":3,"#06-1600T":2,"#07-2500T":1,"Assy #07&#08":1,"#08-2500T":1,"#09-1600T":1,"#10-1600T":2,"#10&13-650T":1,"#14-650T":1,"MC Vibration":1,"Crane 18T":1,"Crane 7.5T":1,"Trans. Matl":1,"Trans. Part":1,"Trans.Box":1},
+    "Factory 4 - Resin Injection":{"#01-350T":1,"#08-350T":2,"Crane&Matl":1,"Assy 1":1,"Assy 2":1,"Assy 3":1}
+  }
+};
+
+// HARDCODED FALLBACK — dipakai jika DB member management kosong
+const memberDataFallback = {
+  "Factory 2":{
+    "shift_a":["Heri Waluya","Enu Y.","Jamson R.","Endang S.","Jamson R.","A. Latif","M. Fadli","Bagus T.","Didin P.","Wahyu U.","Fariq N.","Sulthan","Nugroho","M. Daffa","M. Rizki","M. Irsan","Candra W.","Fahry A.","Niko F.","Ketut B.","Rico J.","Wahyu M.","Ujang K.","Saptadi","Robby","Pilatus R.","Ali N.","Maisal N.","Gunawan W.","Warsito","Saprigon","Ego Wirya","Yosep A.","Ahmad Rifki","Andjar T.","M. Wahyudin","Herry S.","Sukma W.","Aman B.","Dede J.","Fadil M.","Dloan Munthu","Tajul A.","Siska S.","Pandu P.","Junedi S.","Barhalen","Eko R."],
+    "shift_b":["Riki Suhendi","Suprayogi","Heri Jumanto","Dede Saleh","Gunawan","Diwinanto","Arif W.","Andri S.","Zuliyatno","Yaman","Rhaka A.","Alfan","Avian A.","Ricky Z.","Sheva R.","Raldyas","Chardon S.","M. Shofwan","Rahmat H.","Sahrulloh","Slamet R.","Leonard","Rahmat H.","Untara I.","Adit Tria","Irham M.","Febriana","M. Al Ghifari","Chairil A.","Wahyu P.","Dedi S.","Toto S.","Doharles","Chairul F.","Akbar S.","Rizal A.","Yulih","Yugo K.","Fakhih A.","Rafli N.","Mardi","Dzulfi R.","Sindi N.","Arya N.","Adib A.","Achmad F.","Ardal F."]
+  },
+  "Factory 3 & 4":{
+    "shift_a":["Yayan","Abdul Rahman","Haidar","Pepen","M.Sahrul","Sunarto","Nur Galih B.","Luthfi S.","Haryadi","Vicky J.","Seftiaji","Hotnida S.","Asep S.","Yuniarti","Suryati N.","Fajar O.","Teguh S.","Dwi Indra","Sugeng P.","Agus H.","M. Rizky","Rosidi","Rudi R.","Bagus P.","Ach. Kurniawan","Monita O.","Edith S","M. Syaifulloh","Dani R.","Asep S.","Sujianto","Dadi","Wahyudiansyah","Deni I.","Rumin","Trisila","Sulistiani","Mikar K."],
+    "shift_b":["Fatra","Lukman","Supardi","Eko Wiji","H. Azam","Zahro K.","Nasan","Didi J.","Anik","M. Dhika","Eko Saputra","Sri P.","Syaiful H.","Edi J","Sahid H.","M. Rivaldi","Muhaemin","Fadli Y.","Bambang B.","Suhendra","Saiful A.","Fajar R.","Adriyo F.","Netty L.","Andika B.","Yahwan K.","Ruswandi","Herdi K.","Sadih","Yanto K.","Ari S.","Christina S.","Yudi S."]
+  }
+};
+
+// Auth
+const adminUsers = [
+  {username:"admin",   password:"240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9", role:"superadmin", name:"Super Administrator"},
+  {username:"sugity",  password:"41eac95566baaba5d829d2abbd4b165c64c86db41b38b789f0ca6e6b699087a0", role:"admin",      name:"Sugity Administrator"},
+  {username:"factory", password:"6c912e1a83d7335e7fa289d2d687f1bbf750a7ae8afae701d321fe215cb1afd6", role:"operator",   name:"Factory Operator"}
+];
+
+// ===========================
+// STATE
+// ===========================
+let currentShift = 'A';
+let currentPage = 'dashboard';
+let currentFactory = 'Factory 2';
+let isLoggedIn = false;
+let currentUser = null;
+let chart = null;
+let machineNameToIndex = {};
+let clockInterval = null;
+let allMembersDB = []; // from membermanagement DB
+
+// ===========================
+// UTILS
+// ===========================
+function getKey(id) {
+  const d = document.getElementById('tanggalHari')?.value || today();
+  return `${d}_${currentFactory}_${currentShift}_${id}`;
+}
+function getCircleKey(id, global=false) {
+  if(global) return `circle_GLOBAL_${currentFactory}_${currentShift}_${id}`;
+  const d = document.getElementById('tanggalHari')?.value || '';
+  return `circle_${d}_${currentFactory}_${currentShift}_${id}`;
+}
+function getMachineKey(id, global=false) {
+  if(global) return `machine_GLOBAL_${currentFactory}_${id}`;
+  const d = document.getElementById('tanggalHari')?.value || '';
+  return `machine_${d}_${currentFactory}_${id}`;
+}
+function getRectKey(id, global=false) {
+  if(global) return `rectangle_GLOBAL_${currentFactory}_${id}`;
+  const d = document.getElementById('tanggalHari')?.value || '';
+  return `rectangle_${d}_${currentFactory}_${id}`;
+}
+function today() { return new Date().toISOString().split('T')[0]; }
+function calcDuration(s, e) {
+  if(!s || !e) return 'On Progress';
+  try {
+    let diff = (new Date(`2000-01-01T${e}`) - new Date(`2000-01-01T${s}`)) / 60000;
+    if(diff < 0) diff += 1440;
+    const h = Math.floor(diff/60), m = Math.floor(diff%60);
+    return h > 0 ? `${h}h ${m}m` : `${m}m`;
+  } catch(ex) { return '-'; }
+}
+function nowTime() { return new Date().toTimeString().slice(0,5); }
+function hashPw(pw) { return CryptoJS.SHA256(pw).toString(); }
+function showToast(msg, type='info') {
+  const t = document.getElementById('toastMsg');
+  t.textContent = msg; t.className = `toast ${type} show`;
+  clearTimeout(t._timer); t._timer = setTimeout(()=>t.classList.remove('show'), 2800);
+}
+function showLoading() { document.getElementById('loadingOverlay').classList.add('show'); }
+function hideLoading() { document.getElementById('loadingOverlay').classList.remove('show'); }
+function getStatusColor(j) {
+  switch((j||'').toLowerCase()) {
+    case 'man': return '#e74c3c'; case 'material': return '#f39c12';
+    case 'machine': return '#1F3C88'; case 'method': return '#729E3F';
+    default: return '#888';
+  }
+}
+function getInitials(name) {
+  if(!name) return '?';
+  const p = name.trim().split(' ');
+  return p.length >= 2 ? (p[0][0]+p[1][0]).toUpperCase() : name.slice(0,2).toUpperCase();
+}
+
+// ===========================
+// LOAD MEMBER DB (from membermanagement)
+// ===========================
+async function loadMemberDB() {
+  try {
+    let data = await idbKeyval.get('henkaten_members_v2');
+    if(!data) { const ls = localStorage.getItem('henkaten_members_v2'); if(ls) data = JSON.parse(ls); }
+    allMembersDB = data || [];
+  } catch(e) { allMembersDB = []; }
+}
+
+// Get ordered names for current factory+shift — from DB first, fallback to hardcoded
+function getMemberNames() {
+  const shiftKey = currentShift === 'A' ? 'shift_a' : 'shift_b';
+  if(allMembersDB.length > 0) {
+    const filtered = allMembersDB.filter(m =>
+      m.factory === currentFactory &&
+      m.status !== 'inactive' &&
+      (m.shift === currentShift || m.shift === 'AB')
+    );
+    if(filtered.length > 0) return filtered.map(m => ({name: m.name||m.nama, photo: m.photo||null}));
+  }
+  // Fallback
+  const names = memberDataFallback[currentFactory]?.[shiftKey] || [];
+  return names.map(n => ({name:n, photo:null}));
+}
+
+// Get photo for a member name from DB
+function getMemberPhoto(name) {
+  const m = allMembersDB.find(x => (x.name||x.nama) === name);
+  return m?.photo || null;
+}
+
+// ===========================
+// LOAD ABSEN FROM MEMBER MANAGEMENT
+// ===========================
+async function loadAbsenFromMemberMgmt() {
+  const d = document.getElementById('tanggalHari')?.value || today();
+  const key = `henkaten_absent_summary_${d}_${currentFactory}_${currentShift}`;
+  let summary = null;
+  try { const r = localStorage.getItem(key); if(r) summary = JSON.parse(r); } catch(e){}
+  if(!summary) return false;
+
+  // Fill attendance inputs from summary
+  if(summary.hadir !== undefined) document.getElementById('mpHadir').value = summary.hadir;
+  if(summary.totalAbsen !== undefined) document.getElementById('mpBelum').value = summary.totalAbsen;
+  if(summary.cuti !== undefined) { document.getElementById('pCuti').value = summary.cuti; document.getElementById('oCuti').value = 0; }
+  if(summary.sakit !== undefined) { document.getElementById('pSakit').value = summary.sakit; document.getElementById('oSakit').value = 0; }
+  if(summary.ijin !== undefined) { document.getElementById('pIjin').value = summary.ijin; document.getElementById('oIjin').value = 0; }
+
+  // Show sync info
+  const box = document.getElementById('absenSyncInfo');
+  const detail = document.getElementById('absenSyncDetail');
+  if(box && detail) {
+    box.style.display = 'block';
+    detail.textContent = `Total Hadir: ${summary.hadir||0} | Total Absen: ${summary.totalAbsen||0} | Member: ${summary.totalMember||'-'}`;
+  }
+  return true;
+}
+
+// ===========================
+// AUTH
+// ===========================
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const user = adminUsers.find(x => x.username===u && x.password===hashPw(p));
+  if(user) {
+    isLoggedIn = true; currentUser = user;
+    localStorage.setItem('henkaten_admin_session', JSON.stringify({...user, loginTime:new Date().toISOString()}));
+    document.getElementById('loginOverlay').classList.add('hidden');
+    document.getElementById('drawerUser').textContent = user.name + ' (' + user.role + ')';
+    setTimeout(()=> document.getElementById('loginOverlay').style.display='none', 300);
+    startApp();
+    showToast('Welcome, ' + user.name + '!', 'success');
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+    document.getElementById('loginPass').value = '';
+  }
+}
+function doLogout() {
+  isLoggedIn = false; currentUser = null;
+  localStorage.removeItem('henkaten_admin_session');
+  document.getElementById('loginOverlay').style.display = 'flex';
+  document.getElementById('loginOverlay').classList.remove('hidden');
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').style.display = 'none';
+}
+function checkSession() {
+  const s = localStorage.getItem('henkaten_admin_session');
+  if(!s) return false;
+  try {
+    const sess = JSON.parse(s);
+    if((Date.now()-new Date(sess.loginTime)) < 28800000) {
+      isLoggedIn = true; currentUser = sess;
+      document.getElementById('loginOverlay').classList.add('hidden');
+      setTimeout(()=>document.getElementById('loginOverlay').style.display='none', 10);
+      document.getElementById('drawerUser').textContent = sess.name + ' (' + sess.role + ')';
+      return true;
+    }
+  } catch(e){}
+  return false;
+}
+
+// ===========================
+// NAV
+// ===========================
+function navTo(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+page)?.classList.add('active');
+  document.getElementById('nav-'+page)?.classList.add('active');
+  currentPage = page;
+  document.getElementById('fabBtn').classList.toggle('show', page==='log');
+  if(page==='report') generateDetailedReport();
+  if(page==='log') renderLogList();
+  if(page==='machines') renderMachines();
+  if(page==='attendance') loadAbsenFromMemberMgmt().then(()=>buatDiagram());
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function openDrawer() { document.getElementById('drawerMenu').classList.add('open'); document.getElementById('drawerOverlay').classList.add('show'); }
+function closeDrawer() { document.getElementById('drawerMenu').classList.remove('open'); document.getElementById('drawerOverlay').classList.remove('show'); }
+function openSheet(id) { document.getElementById(id).classList.add('show'); }
+function closeSheet(id) { document.getElementById(id).classList.remove('show'); }
+function scrollToLogForm() { document.querySelector('.log-form-card')?.scrollIntoView({behavior:'smooth'}); }
+function showFactoryPicker() { openSheet('factorySheet'); }
+function setFactory(f) {
+  currentFactory = f;
+  document.getElementById('headerFactory').textContent = f.includes('3') ? 'F3&4' : 'F2';
+  document.getElementById('settingsFactory').textContent = f;
+  document.getElementById('headerTitle').textContent = 'HENKATEN - ' + f.toUpperCase();
+  loadAllData(); showToast('Factory: '+f,'info');
+}
+
+function updateClock() { document.getElementById('headerClock').textContent = new Date().toLocaleTimeString('en-GB',{hour12:false}); }
+
+function switchShift(s) {
+  if(currentShift===s) return;
+  currentShift = s;
+  const isA = s==='A';
+  ['shiftBtnA','shiftBtnA2','shiftBtnA3'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('active',isA)});
+  ['shiftBtnB','shiftBtnB2','shiftBtnB3'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('active',!isA)});
+  document.getElementById('settingsShift').textContent = 'Shift '+s;
+  loadAllData();
+}
+
+// ===========================
+// PHOTO HELPERS
+// ===========================
+async function savePhotoIDB(key, data) {
+  try { await idbKeyval.set(key,data); localStorage.setItem(key,data); } catch(e) { localStorage.setItem(key,data); }
+}
+async function loadPhotoIDB(key) {
+  let d = localStorage.getItem(key);
+  if(!d) try { d = await idbKeyval.get(key); } catch(e) {}
+  return d || null;
+}
+async function loadCirclePhoto(circleId) {
+  return (await loadPhotoIDB(getCircleKey(circleId))) || (await loadPhotoIDB(getCircleKey(circleId,true)));
+}
+async function loadMachinePhoto(rectId) {
+  return (await loadPhotoIDB(getMachineKey(rectId))) || (await loadPhotoIDB(getMachineKey(rectId,true))) ||
+         (await loadPhotoIDB(getRectKey(rectId))) || (await loadPhotoIDB(getRectKey(rectId,true)));
+}
+
+// ===========================
+// ORG PHOTO
+// ===========================
+function uploadOrgPhoto() { document.getElementById('orgUploadInput').click(); }
+async function handleOrgUpload(input) {
+  const f = input.files[0]; if(!f) return;
+  const reader = new FileReader();
+  reader.onload = async e => {
+    const data = e.target.result;
+    const choice = confirm(`Simpan untuk:\nOK = Tanggal ${document.getElementById('tanggalHari').value} saja\nCancel = Semua tanggal`);
+    const key = choice ? getRectKey('orgPreview') : getRectKey('orgPreview',true);
+    await savePhotoIDB(key,data); renderOrgPhoto(data);
+    showToast('Foto struktur disimpan!','success');
+  };
+  reader.readAsDataURL(f); input.value='';
+}
+async function loadOrgPhoto() {
+  const data = (await loadPhotoIDB(getRectKey('orgPreview'))) || (await loadPhotoIDB(getRectKey('orgPreview',true)));
+  if(data) renderOrgPhoto(data);
+}
+function renderOrgPhoto(data) {
+  const card = document.getElementById('orgCard');
+  card.innerHTML = `<img src="${data}" style="width:100%;display:block;border-radius:14px">`;
+  card.onclick = ()=>{ if(confirm('Upload foto baru?')) document.getElementById('orgUploadInput').click(); };
+}
+
+// ===========================
+// RENDER MACHINES
+// ===========================
+function renderMachines() {
+  const groups = factoryConfig[currentFactory] || [];
+  const kpCont = document.getElementById('keyPersonsContainer');
+  const mcCont = document.getElementById('machineContainer');
+  kpCont.innerHTML = ''; mcCont.innerHTML = '';
+  machineNameToIndex = {};
+  let idx = 1;
+
+  const isCombined = currentFactory === 'Factory 3 & 4';
+  const kpGroup = groups.find(g => g.title.includes('Key Persons'));
+  const kpTarget = isCombined ? mcCont : kpCont;
+
+  if(kpGroup) {
+    kpGroup.machines.forEach((m,i) => { machineNameToIndex[m] = idx+i; });
+    renderKeyPersonsSection(kpGroup, kpTarget, idx);
+    idx += kpGroup.machines.length;
+  }
+
+  const otherGroups = groups.filter(g => !g.title.includes('Key Persons'));
+  otherGroups.forEach((group, gi) => {
+    if(isCombined) {
+      if(gi===0) { const t=document.createElement('div'); t.className='group-label'; t.textContent='Factory 3'; mcCont.appendChild(t); }
+      if(group.title.includes('Factory 4')) { const t=document.createElement('div'); t.className='group-label'; t.style.marginTop='16px'; t.textContent='Factory 4'; mcCont.appendChild(t); }
+    }
+    group.machines.forEach((m,i) => { machineNameToIndex[m] = idx+i; });
+    renderMachineGroupSection(group, mcCont, idx);
+    idx += group.machines.length;
+  });
+
+  setTimeout(async () => {
+    await loadAllMachinePhotos();
+    assignNamesToCircles();
+    applyAssignmentVisuals();
+    await updateMachineLights();
+  }, 100);
+}
+
+function renderKeyPersonsSection(group, container, startIdx) {
+  const titleWrap = document.createElement('div');
+  titleWrap.innerHTML = `<div style="background:linear-gradient(135deg,#ff8400,#ffaa33);color:#fff;padding:10px 16px;border-radius:14px;font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;text-align:center;margin-bottom:10px;border:2px solid var(--orange)">👑 KEY PERSONS</div>`;
+  container.appendChild(titleWrap);
+  const box = document.createElement('div');
+  box.className = 'key-persons-wrap';
+  const grid = document.createElement('div');
+  grid.className = 'machine-grid';
+  let ci = startIdx;
+  group.machines.forEach(mName => {
+    const mIdx = ci++;
+    const count = circleCountConfig[currentFactory]?.[group.title]?.[mName] || 1;
+    const card = document.createElement('div');
+    card.className = 'machine-card'; card.id = `machine-${mIdx}`; card.dataset.name = mName;
+    let circlesHTML = '';
+    for(let i=1;i<=count;i++) {
+      circlesHTML += `<div class="circle-wrap kp-circle" id="cwrap-${mIdx}-${i}" onclick="onCircleTap(${mIdx},${i},'${mName.replace(/'/g,"\\'")}')">
+        <div class="circle" id="circlePreview-${mIdx}-${i}"></div>
+        <div class="circle-label" id="clabel-${mIdx}-${i}"></div>
+      </div>`;
+    }
+    card.innerHTML = `<div class="mc-lights" id="lights-${mIdx}"></div>
+      <div class="mc-name">${mName}</div>
+      <div class="mc-circles" style="flex-wrap:wrap;gap:6px;display:flex;justify-content:center">${circlesHTML}</div>
+      <select class="mc-status-sel" id="status-${mIdx}" onchange="handleStatusChange(${mIdx},this.value)">
+        <option value="normal">Normal</option><option value="man">Man (Absen)</option>
+      </select>`;
+    card.onclick = function(e){ if(e.target.tagName==='SELECT'||e.target.closest('.circle-wrap')) return; openMachineSheet(mIdx,mName); };
+    grid.appendChild(card);
+  });
+  box.appendChild(grid);
+  container.appendChild(box);
+}
+
+function renderMachineGroupSection(group, container, startIdx) {
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'background:linear-gradient(135deg,rgba(255,132,0,.08),#fff);border:1.5px solid rgba(255,132,0,.3);border-radius:14px;padding:14px;margin-bottom:16px;position:relative;margin-top:14px;';
+  wrap.innerHTML = `<div style="position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:4px 18px;border-radius:20px;font-weight:700;font-size:12px;white-space:nowrap;font-family:'Roboto Condensed',sans-serif;">${group.title}</div>`;
+  const grid = document.createElement('div');
+  grid.className = 'machine-grid'; grid.style.marginTop = '8px';
+  let ci = startIdx;
+  group.machines.forEach(mName => {
+    const mIdx = ci++;
+    const count = circleCountConfig[currentFactory]?.[group.title]?.[mName] || 2;
+    const card = document.createElement('div');
+    card.className = 'machine-card'; card.id = `machine-${mIdx}`; card.dataset.name = mName;
+    let circlesHTML = '';
+    for(let i=1;i<=count;i++) {
+      circlesHTML += `<div class="circle-wrap" id="cwrap-${mIdx}-${i}" onclick="onCircleTap(${mIdx},${i},'${mName.replace(/'/g,"\\'")}')">
+        <div class="circle" id="circlePreview-${mIdx}-${i}"></div>
+        <div class="circle-label" id="clabel-${mIdx}-${i}"></div>
+      </div>`;
+    }
+    card.innerHTML = `<div class="mc-lights" id="lights-${mIdx}"></div>
+      <div class="mc-name" title="${mName}">${mName}</div>
+      <div class="mc-photo empty" id="rectangle-${mIdx}" onclick="event.stopPropagation();onMachinePhotoTap(${mIdx})"></div>
+      <div class="mc-circles" style="flex-wrap:wrap;gap:4px;display:flex;justify-content:center;margin-top:4px">${circlesHTML}</div>
+      <select class="mc-status-sel" id="status-${mIdx}" onchange="handleStatusChange(${mIdx},this.value)">
+        <option value="normal">Normal</option>
+        <option value="man">Man (Absen)</option>
+        <option value="material">Material</option>
+        <option value="machine">Machine</option>
+        <option value="method">Method</option>
+      </select>`;
+    card.onclick = function(e){ if(e.target.tagName==='SELECT'||e.target.closest('.circle-wrap')||e.target.id.startsWith('rectangle')) return; openMachineSheet(mIdx,mName); };
+    grid.appendChild(card);
+  });
+  wrap.appendChild(grid);
+  container.appendChild(wrap);
+}
+
+// ===========================
+// MACHINE PHOTO TAP
+// ===========================
+function onMachinePhotoTap(mIdx) {
+  const input = document.createElement('input');
+  input.type='file'; input.accept='image/*'; input.style.display='none';
+  input.onchange = async e => {
+    const f = e.target.files[0]; if(!f) return;
+    const reader = new FileReader();
+    reader.onload = async ev => {
+      const data = ev.target.result;
+      const choice = confirm(`Simpan foto mesin:\nOK = Tanggal ${document.getElementById('tanggalHari').value} saja\nCancel = Semua tanggal`);
+      const key = choice ? getMachineKey(`rectangle-${mIdx}`) : getMachineKey(`rectangle-${mIdx}`,true);
+      await savePhotoIDB(key,data);
+      const el = document.getElementById(`rectangle-${mIdx}`);
+      if(el) { el.innerHTML=`<img src="${data}">`; el.classList.remove('empty'); }
+      showToast('Foto mesin disimpan!','success');
+    };
+    reader.readAsDataURL(f);
+  };
+  document.body.appendChild(input); input.click(); setTimeout(()=>input.remove(),100);
+}
+
+// ===========================
+// CIRCLE TAP
+// ===========================
+function onCircleTap(mIdx, cIdx, mName) {
+  const circleId = `circlePreview-${mIdx}-${cIdx}`;
+  const circle = document.getElementById(circleId);
+  const label = document.getElementById(`clabel-${mIdx}-${cIdx}`);
+  const memberName = label?.textContent || '';
+  const hasPhoto = !!circle?.querySelector('img');
+  const body = document.getElementById('circleSheetBody');
+  document.getElementById('circleSheetTitle').textContent = mName + ' — Slot ' + cIdx;
+  // Get DB photo if member is known
+  const dbPhoto = getMemberPhoto(memberName);
+  const displayPhoto = hasPhoto ? circle.querySelector('img').src : (dbPhoto || null);
+  body.innerHTML = `
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="width:90px;height:90px;border-radius:50%;overflow:hidden;background:#f0f0f0;margin:0 auto 12px;border:3px solid var(--green-light);display:flex;align-items:center;justify-content:center;font-size:36px;color:#ddd;">
+        ${displayPhoto ? `<img src="${displayPhoto}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">` : `<div style="font-family:'Roboto Condensed';font-size:22px;font-weight:800;color:#aaa">${getInitials(memberName)}</div>`}
+      </div>
+      <div style="font-size:16px;font-weight:700;color:var(--gray);margin-bottom:4px">${memberName||'(kosong)'}</div>
+      <div style="font-size:12px;color:#888">Mesin: ${mName} | Shift ${currentShift}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button class="btn-primary" onclick="uploadCirclePhoto(${mIdx},${cIdx})">📷 Upload Foto</button>
+      ${hasPhoto ? `<button class="btn-secondary" onclick="removeCirclePhoto(${mIdx},${cIdx})">🗑️ Hapus Foto</button>` : ''}
+    </div>`;
+  openSheet('circleSheet');
+}
+
+async function uploadCirclePhoto(mIdx, cIdx) {
+  const circleId = `circlePreview-${mIdx}-${cIdx}`;
+  const input = document.createElement('input');
+  input.type='file'; input.accept='image/*'; input.style.display='none';
+  input.onchange = async e => {
+    const f = e.target.files[0]; if(!f) return;
+    const reader = new FileReader();
+    reader.onload = async ev => {
+      const data = ev.target.result;
+      const choice = confirm(`Simpan foto member:\nOK = Tanggal ${document.getElementById('tanggalHari').value} saja\nCancel = Semua tanggal`);
+      const key = choice ? getCircleKey(circleId) : getCircleKey(circleId,true);
+      await savePhotoIDB(key,data);
+      const circle = document.getElementById(circleId);
+      if(circle) { circle.innerHTML=`<img src="${data}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`; circle.classList.add('has-image'); }
+      closeSheet('circleSheet');
+      showToast('Foto member disimpan!','success');
+    };
+    reader.readAsDataURL(f);
+  };
+  document.body.appendChild(input); input.click(); setTimeout(()=>input.remove(),100);
+}
+
+async function removeCirclePhoto(mIdx, cIdx) {
+  if(!confirm('Hapus foto member ini?')) return;
+  const circleId = `circlePreview-${mIdx}-${cIdx}`;
+  const keys = [getCircleKey(circleId), getCircleKey(circleId,true)];
+  for(const k of keys) { localStorage.removeItem(k); try{await idbKeyval.del(k);}catch(e){} }
+  const circle = document.getElementById(circleId);
+  if(circle) { circle.innerHTML=''; circle.classList.remove('has-image'); }
+  closeSheet('circleSheet');
+  assignNamesToCircles();
+  showToast('Foto dihapus','info');
+}
+
+// ===========================
+// MACHINE SHEET
+// ===========================
+function openMachineSheet(mIdx, mName) {
+  document.getElementById('machineSheetTitle').textContent = mName;
+  const body = document.getElementById('machineSheetBody');
+  const photoEl = document.getElementById(`rectangle-${mIdx}`);
+  const photoSrc = photoEl?.querySelector('img')?.src || '';
+  const status = document.getElementById(`status-${mIdx}`)?.value || 'normal';
+  body.innerHTML = `
+    <div class="machine-detail-header">
+      <div class="machine-detail-photo" onclick="onMachinePhotoTap(${mIdx})">
+        ${photoSrc ? `<img src="${photoSrc}">` : '📷'}
+      </div>
+      <div class="machine-detail-info">
+        <h4>${mName}</h4>
+        <div><span class="chip" style="background:${getStatusColor(status)};color:#fff">${status.toUpperCase()}</span></div>
+        <div style="margin-top:8px;font-size:12px;color:#888">Tap foto untuk upload</div>
+      </div>
+    </div>
+    <div class="field-group" style="margin-bottom:14px">
+      <label>Status / 4M</label>
+      <select onchange="handleStatusChange(${mIdx},this.value);document.getElementById('status-${mIdx}').value=this.value">
+        <option value="normal" ${status==='normal'?'selected':''}>Normal</option>
+        <option value="man" ${status==='man'?'selected':''}>🔴 Man (Absen)</option>
+        <option value="material" ${status==='material'?'selected':''}>🟡 Material</option>
+        <option value="machine" ${status==='machine'?'selected':''}>🔵 Machine</option>
+        <option value="method" ${status==='method'?'selected':''}>🟢 Method</option>
+      </select>
+    </div>
+    <div style="background:#f8f8f8;border-radius:8px;padding:10px;margin-bottom:12px;font-size:11px;color:#666">
+      <strong>🚦 Keterangan 4M:</strong><br>
+      🔴 Man = Ada yang absen (dot hilang jika ada pengganti)<br>
+      🔵 Machine = Mesin bermasalah (dot hilang jika sudah repair)<br>
+      🟡 Material = Material bermasalah (dot hilang jika resolved)<br>
+      🟢 Method = Ada masalah method (dot hilang jika resolved)
+    </div>
+    <button class="btn-primary" onclick="quickAddLog('${mName}','${status}');closeSheet('machineSheet');navTo('log')">
+      📝 Tambah Problem Log untuk ${mName}
+    </button>`;
+  openSheet('machineSheet');
+}
+
+// ===========================
+// LOAD ALL MACHINE PHOTOS
+// ===========================
+async function loadAllMachinePhotos() {
+  const groups = factoryConfig[currentFactory] || [];
+  let idx = 1;
+  for(const g of groups) {
+    for(const m of g.machines) {
+      const mIdx = idx++;
+      const rectEl = document.getElementById(`rectangle-${mIdx}`);
+      if(rectEl) {
+        const data = await loadMachinePhoto(`rectangle-${mIdx}`);
+        if(data) { rectEl.innerHTML=`<img src="${data}">`; rectEl.classList.remove('empty'); }
+      }
+      const count = circleCountConfig[currentFactory]?.[g.title]?.[m] || 2;
+      for(let i=1;i<=count;i++) {
+        const circleId = `circlePreview-${mIdx}-${i}`;
+        const el = document.getElementById(circleId);
+        if(el) {
+          const data = await loadCirclePhoto(circleId);
+          if(data) { el.innerHTML=`<img src="${data}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`; el.classList.add('has-image'); }
+        }
+      }
+    }
+  }
+}
+
+// ===========================
+// ASSIGN NAMES — draws name BELOW circle
+// ===========================
+function assignNamesToCircles() {
+  const members = getMemberNames(); // [{name, photo}]
+  let ni = 0;
+
+  document.querySelectorAll('.circle-wrap').forEach(wrap => {
+    const circleEl = wrap.querySelector('.circle');
+    const labelEl = wrap.querySelector('.circle-label');
+    if(!circleEl || !labelEl) return;
+
+    const hasImg = circleEl.querySelector('img');
+    const member = ni < members.length ? members[ni] : null;
+    const memberName = member?.name || '';
+    ni++;
+
+    // Set label below circle
+    if(labelEl) labelEl.textContent = memberName;
+
+    if(hasImg) {
+      // Photo already loaded — just update title
+      hasImg.title = memberName + ' (Shift ' + currentShift + ')';
+      return;
+    }
+
+    // No photo — show initials in circle
+    circleEl.innerHTML = '';
+    circleEl.className = circleEl.className.replace(/\bis-absent\b|\bis-substitute\b|\bhas-image\b/g,'').trim();
+    circleEl.style.border = ''; circleEl.style.boxShadow = ''; circleEl.style.opacity = '';
+
+    if(memberName) {
+      const initEl = document.createElement('div');
+      initEl.className = 'circle-initials ' + (currentShift==='A' ? 'shift-a-init' : 'shift-b-init');
+      initEl.textContent = getInitials(memberName);
+      initEl.title = memberName + ' (Shift ' + currentShift + ')';
+      circleEl.appendChild(initEl);
+
+      // If DB has photo for this member, load it
+      const dbPhoto = member?.photo || getMemberPhoto(memberName);
+      if(dbPhoto) {
+        circleEl.innerHTML = `<img src="${dbPhoto}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" title="${memberName}">`;
+        circleEl.classList.add('has-image');
+      }
+    } else {
+      circleEl.style.background = '#f0f0f0';
+    }
+  });
+}
+
+// ===========================
+// ASSIGNMENT VISUALS (absent/substitute from daily assignment)
+// ===========================
+function getAssignmentData() {
+  const d = document.getElementById('tanggalHari')?.value || '';
+  const key = `henkaten_assign_${d}_${currentFactory}_${currentShift}`;
+  try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : null; } catch(e) { return null; }
+}
+
+function applyAssignmentVisuals() {
+  const assignData = getAssignmentData();
+  if(!assignData) return;
+  const groups = factoryConfig[currentFactory] || [];
+  groups.forEach(group => {
+    group.machines.forEach(mName => {
+      const aKey = group.title + '::' + mName;
+      const slots = assignData[aKey] || [];
+      if(!slots.length) return;
+      const mIdx = machineNameToIndex[mName]; if(!mIdx) return;
+      const orig = slots.filter(s => !s.isSubstitute);
+      const subs = slots.filter(s => s.isSubstitute);
+      let slotIdx = 1;
+      orig.forEach(slot => {
+        const el = document.getElementById(`circlePreview-${mIdx}-${slotIdx}`);
+        const labelEl = document.getElementById(`clabel-${mIdx}-${slotIdx}`);
+        if(!el) { slotIdx++; return; }
+        const isAbsent = slot.status === 'absent';
+        if(isAbsent) {
+          el.classList.add('is-absent'); el.classList.remove('is-substitute');
+          const img = el.querySelector('img');
+          if(img) { img.style.filter='grayscale(1) brightness(.4)'; img.style.opacity='.65'; }
+          // label turns red when absent
+          if(labelEl) labelEl.style.color = 'var(--red)';
+        } else {
+          el.classList.remove('is-absent','is-substitute');
+          const img = el.querySelector('img');
+          if(img) { img.style.filter=''; img.style.opacity=''; }
+          if(labelEl) labelEl.style.color = '';
+        }
+        slotIdx++;
+      });
+      // Substitutes appear after originals
+      subs.forEach(slot => {
+        const el = document.getElementById(`circlePreview-${mIdx}-${slotIdx}`);
+        const labelEl = document.getElementById(`clabel-${mIdx}-${slotIdx}`);
+        if(!el) return;
+        if(!el.querySelector('img')) {
+          el.innerHTML='';
+          el.className = 'circle has-image is-substitute';
+          const dbPhoto = getMemberPhoto(slot.memberName);
+          if(dbPhoto) {
+            el.innerHTML = `<img src="${dbPhoto}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" title="${slot.memberName}">`;
+          } else {
+            const initEl = document.createElement('div');
+            initEl.className = 'circle-initials';
+            initEl.style.cssText = 'background:linear-gradient(135deg,#b45309,#ff8000);color:#fff;font-size:10px;font-weight:800;border-radius:50%;width:100%;height:100%;display:flex;align-items:center;justify-content:center';
+            initEl.textContent = getInitials(slot.memberName);
+            el.appendChild(initEl);
+          }
+        } else { el.classList.add('is-substitute'); }
+        el.style.opacity = '1';
+        if(labelEl) { labelEl.textContent = slot.memberName || ''; labelEl.style.color = 'var(--orange)'; }
+        slotIdx++;
+      });
+    });
+  });
+}
+
+// ===========================
+// STATUS CHANGE
+// ===========================
+async function handleStatusChange(mIdx, status) {
+  await idbKeyval.set(getKey(`status-${mIdx}`), status);
+  const card = document.getElementById(`machine-${mIdx}`);
+  if(card) card.classList.toggle('has-problem', status!=='normal');
+  await updateMachineLights();
+  updateReportSummary(); updateOverallStatus();
+  if(currentPage==='report') generateDetailedReport();
+  localStorage.setItem('henkaten_last_update', Date.now().toString());
+  const mName = card?.dataset.name || 'Mesin';
+  showToast(`${mName}: ${status}`, status!=='normal'?'error':'success');
+}
+
+// ===========================
+// 4M MACHINE LIGHTS
+// Dot logic:
+//   man      = RED    → hilang jika ada pengganti di daily assignment
+//   machine  = BLUE   → hilang jika status kembali ke normal
+//   material = YELLOW → hilang jika status kembali ke normal
+//   method   = GREEN  → hilang jika status kembali ke normal
+// ===========================
+async function updateMachineLights() {
+  const logs = await idbKeyval.get(getKey('logData')) || [];
+  const assignData = getAssignmentData() || {};
+  document.querySelectorAll('.mc-lights').forEach(c=>c.innerHTML='');
+
+  // Collect problems per machine
+  const problemMap = {}; // machineName -> Set of 4M types
+
+  // From logs (open only)
+  const d = document.getElementById('tanggalHari')?.value || today();
+  logs.filter(l => l.tanggal===d && (l.status==='open'||!l.waktu_selesai)).forEach(l => {
+    if(!l.lokasi || !l.jenis || l.jenis.toLowerCase()==='normal') return;
+    if(!problemMap[l.lokasi]) problemMap[l.lokasi] = new Set();
+    problemMap[l.lokasi].add(l.jenis.toLowerCase());
+  });
+
+  // From machine status dropdown
+  const groups = factoryConfig[currentFactory] || [];
+  let idx = 1;
+  for(const g of groups) {
+    for(const m of g.machines) {
+      const mIdx = idx++;
+      const st = await idbKeyval.get(getKey(`status-${mIdx}`));
+      if(st && st!=='normal') {
+        if(!problemMap[m]) problemMap[m] = new Set();
+        problemMap[m].add(st.toLowerCase());
+      }
+    }
+  }
+
+  // Man dots: remove if substitute found in daily assignment
+  // Build absent+sub map from assignment
+  const hasSubMap = {}; // machineName -> true if all absents have substitutes
+  Object.entries(assignData).forEach(([slotKey, slots]) => {
+    const macName = slotKey.split('::')[1];
+    const absentSlots = slots.filter(s=>!s.isSubstitute && s.status==='absent');
+    const subSlots = slots.filter(s=>s.isSubstitute);
+    if(absentSlots.length > 0 && subSlots.length >= absentSlots.length) {
+      hasSubMap[macName] = true;
+    } else if(absentSlots.length > 0) {
+      hasSubMap[macName] = false;
+    }
+  });
+
+  // Render lights
+  for(const [mName, typesSet] of Object.entries(problemMap)) {
+    const cards = document.querySelectorAll(`.machine-card[data-name="${mName}"]`);
+    cards.forEach(card => {
+      const lc = card.querySelector('.mc-lights'); if(!lc) return;
+      lc.innerHTML = '';
+      typesSet.forEach(t => {
+        // Skip man dot if substitute is already assigned
+        if(t==='man' && hasSubMap[mName]===true) return;
+        const dotEl = document.createElement('div');
+        dotEl.className = `mc-light l-${t}`;
+        dotEl.title = {man:'Man (Absen)',machine:'Machine Problem',material:'Material Problem',method:'Method Problem'}[t]||t;
+        lc.appendChild(dotEl);
+      });
+      card.classList.toggle('has-problem', lc.children.length>0);
+    });
+  }
+
+  // Clear cards with no problems
+  document.querySelectorAll('.machine-card').forEach(card => {
+    const mName = card.dataset.name;
+    if(!problemMap[mName]) {
+      const lc = card.querySelector('.mc-lights'); if(lc) lc.innerHTML='';
+      card.classList.remove('has-problem');
+    }
+  });
+}
+
+// ===========================
+// INPUT HANDLER
+// ===========================
+async function handleInput(el) {
+  await idbKeyval.set(getKey(el.id), el.value);
+  localStorage.setItem('henkaten_last_update', Date.now().toString());
+  if(['mpHadir','mpBelum','pCuti','pSakit','pIjin','oCuti','oSakit','oIjin'].includes(el.id)) {
+    buatDiagram(); setTimeout(updateOverallStatus, 200);
+  }
+}
+
+// ===========================
+// LOG FUNCTIONS
+// ===========================
+function populateLogLocations() {
+  const sel = document.getElementById('logLokasi');
+  sel.innerHTML = '<option value="">-- Pilih Mesin --</option>';
+  (factoryConfig[currentFactory]||[]).forEach(g=>g.machines.forEach(m=>{
+    const o=document.createElement('option'); o.value=m; o.textContent=m; sel.appendChild(o);
+  }));
+}
+
+async function tambahLog() {
+  const jenis = document.getElementById('logJenis').value;
+  const lokasi = document.getElementById('logLokasi').value;
+  const deskripsi = document.getElementById('logDeskripsi').value;
+  if(!jenis) { showToast('Pilih tipe problem!','error'); return; }
+  if(!lokasi) { showToast('Pilih mesin/lokasi!','error'); return; }
+  if(!deskripsi) { showToast('Isi deskripsi masalah!','error'); return; }
+  const wm = document.getElementById('logWaktuMulai').value || nowTime();
+  const ws = document.getElementById('logWaktuSelesai').value || '';
+  const data = {
+    tanggal:document.getElementById('tanggalHari').value, waktu_mulai:wm, waktu_selesai:ws,
+    status:document.getElementById('logStatus').value, jenis, lokasi, deskripsi,
+    cause:document.getElementById('logCause').value, counter:document.getElementById('logCounter').value,
+    pic:document.getElementById('logPIC').value, durasi:ws?calcDuration(wm,ws):'On Progress',
+    timestamp:new Date().toISOString(), id:Date.now()
+  };
+  const key = getKey('logData');
+  let list = await idbKeyval.get(key) || [];
+  list.push(data);
+  await idbKeyval.set(key,list);
+  ['logJenis','logLokasi','logDeskripsi','logCause','logCounter','logPIC','logWaktuSelesai'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('logStatus').value='open';
+  await renderLogList(); await updateMachineLights(); updateReportSummary(); updateOverallStatus();
+  if(currentPage==='report') generateDetailedReport();
+  updateLogBadge(list);
+  showToast(`Log ditambah: ${jenis} - ${lokasi}`,'success');
+  localStorage.setItem('henkaten_last_update',Date.now().toString());
+}
+
+async function renderLogList() {
+  const key = getKey('logData');
+  const list = await idbKeyval.get(key) || [];
+  const container = document.getElementById('logList');
+  const d = document.getElementById('tanggalHari').value;
+  const todayLogs = list.filter(l=>l.tanggal===d).reverse();
+  if(!todayLogs.length) {
+    container.innerHTML='<div class="empty-state"><div class="es-icon">📋</div><div class="es-text">Belum ada log hari ini</div></div>';
+    return;
+  }
+  container.innerHTML='';
+  todayLogs.forEach(log => {
+    const realIdx = list.indexOf(log);
+    const isOpen = !log.waktu_selesai || log.status==='open';
+    const card = document.createElement('div');
+    card.className = `log-card ${isOpen?'open':'closed'}`;
+    card.innerHTML=`
+      <div class="log-card-header">
+        <div class="log-card-title">${log.lokasi||'-'}</div>
+        <span class="log-card-badge ${isOpen?'badge-open':'badge-closed'}">${isOpen?'OPEN':'CLOSED'}</span>
+      </div>
+      <div class="log-card-meta">
+        <span>🕐 ${(log.waktu_mulai||'-').slice(0,5)} → ${(log.waktu_selesai||'...').slice(0,5)}</span>
+        <span>⏱ ${isOpen?'<span class="log-card-badge badge-ongoing">ON GOING</span>':(log.durasi||'-')}</span>
+      </div>
+      <div>
+        <span class="log-card-type-badge type-${(log.jenis||'').toLowerCase()}">${log.jenis||'-'}</span>
+        <span style="font-size:12px;color:#888;margin-left:8px">${log.deskripsi||''}</span>
+      </div>
+      ${log.pic?`<div style="font-size:11px;color:#aaa;margin-top:4px">PIC: ${log.pic}</div>`:''}
+      <div class="log-card-actions">
+        ${isOpen?`<button class="btn-sm btn-close" onclick="closeLog(${realIdx})">✅ Selesai</button>`
+                :`<button class="btn-sm btn-reopen" onclick="reopenLog(${realIdx})">🔄 Buka Ulang</button>`}
+        <button class="btn-sm btn-edit" onclick="editLogTime(${realIdx})">✏️ Edit</button>
+        <button class="btn-sm btn-del" onclick="deleteLog(${realIdx})">🗑️ Hapus</button>
+      </div>`;
+    container.appendChild(card);
+  });
+}
+
+async function closeLog(idx) {
+  const key=getKey('logData'); let list=await idbKeyval.get(key)||[];
+  if(list[idx]) {
+    const t=nowTime(); list[idx].waktu_selesai=t; list[idx].status='closed';
+    list[idx].durasi=calcDuration(list[idx].waktu_mulai||'08:00',t);
+    await idbKeyval.set(key,list);
+    await renderLogList(); await updateMachineLights(); updateOverallStatus();
+    showToast(`Log ditutup! Durasi: ${list[idx].durasi}`,'success');
+    localStorage.setItem('henkaten_last_update',Date.now().toString());
+  }
+}
+async function reopenLog(idx) {
+  if(!confirm('Buka ulang problem ini?')) return;
+  const key=getKey('logData'); let list=await idbKeyval.get(key)||[];
+  if(list[idx]) {
+    list[idx].waktu_selesai=''; list[idx].status='open'; list[idx].durasi='On Progress';
+    await idbKeyval.set(key,list); await renderLogList();
+    showToast('Problem dibuka ulang','info');
+    localStorage.setItem('henkaten_last_update',Date.now().toString());
+  }
+}
+async function deleteLog(idx) {
+  if(!confirm('Hapus log ini?')) return;
+  const key=getKey('logData'); let list=await idbKeyval.get(key)||[];
+  list.splice(idx,1); await idbKeyval.set(key,list);
+  await renderLogList(); await updateMachineLights(); updateReportSummary(); updateOverallStatus();
+  showToast('Log dihapus','info');
+  localStorage.setItem('henkaten_last_update',Date.now().toString());
+}
+async function editLogTime(idx) {
+  const key=getKey('logData'); let list=await idbKeyval.get(key)||[];
+  const log=list[idx]; if(!log) return;
+  const ns=prompt('Waktu MULAI (HH:MM):',log.waktu_mulai||'08:00'); if(ns===null) return;
+  const ne=prompt('Waktu SELESAI (HH:MM, kosong=ongoing):',log.waktu_selesai||''); if(ne===null) return;
+  list[idx].waktu_mulai=ns; list[idx].waktu_selesai=ne||'';
+  list[idx].status=ne?'closed':'open'; list[idx].durasi=ne?calcDuration(ns,ne):'On Progress';
+  await idbKeyval.set(key,list); await renderLogList();
+  showToast('Waktu diperbarui','success');
+  localStorage.setItem('henkaten_last_update',Date.now().toString());
+}
+function quickAddLog(mName, status) {
+  document.getElementById('logLokasi').value=mName;
+  document.getElementById('logJenis').value=status||'';
+  document.getElementById('logWaktuMulai').value=nowTime();
+  document.getElementById('logStatus').value='open';
+}
+async function updateLogBadge(list) {
+  if(!list) { const key=getKey('logData'); list=await idbKeyval.get(key)||[]; }
+  const d = document.getElementById('tanggalHari').value;
+  const openCount = list.filter(l=>l.tanggal===d&&(l.status==='open'||!l.waktu_selesai)).length;
+  const badge = document.getElementById('logBadge');
+  badge.textContent=openCount; badge.classList.toggle('show',openCount>0);
+}
+
+// ===========================
+// REPORT SUMMARY — connected to absen + logs
+// ===========================
+async function updateReportSummary() {
+  const groups = factoryConfig[currentFactory] || [];
+  const allMC = [];
+  groups.forEach(g=>{ if(!g.title.includes('Key Persons')) g.machines.forEach(m=>allMC.push(m)); });
+  const total = allMC.length;
+  let normal=total, man=0, machine=0, method=0, material=0;
+  let idx=1;
+  for(const g of groups) {
+    for(const m of g.machines) {
+      const mIdx=idx++;
+      if(g.title.includes('Key Persons')) continue;
+      const st=(await idbKeyval.get(getKey(`status-${mIdx}`)))||'normal';
+      if(st!=='normal') {
+        normal--;
+        if(st==='man') man++;
+        else if(st==='machine') machine++;
+        else if(st==='method') method++;
+        else if(st==='material') material++;
+      }
+    }
+  }
+  // Also count from OPEN logs today
+  const d = document.getElementById('tanggalHari').value;
+  const logs = await idbKeyval.get(getKey('logData')) || [];
+  logs.filter(l=>l.tanggal===d&&(l.status==='open'||!l.waktu_selesai)).forEach(l=>{
+    const j=(l.jenis||'').toLowerCase();
+    if(j==='man') man++;
+    else if(j==='machine') machine++;
+    else if(j==='method') method++;
+    else if(j==='material') material++;
+  });
+
+  // Also read absen from member management sync
+  let absenMP = 0;
+  try {
+    const absenKey = `henkaten_absent_summary_${d}_${currentFactory}_${currentShift}`;
+    const r = localStorage.getItem(absenKey);
+    if(r) absenMP = JSON.parse(r).totalAbsen || 0;
+  } catch(e){}
+  if(absenMP > man) man = absenMP; // take max
+
+  document.getElementById('sTotalMC').textContent = total;
+  document.getElementById('sNormal').textContent = Math.max(0, total - man - machine - method - material);
+  document.getElementById('sProblem').textContent = man + machine + method + material;
+  document.getElementById('sMan').textContent = man;
+  document.getElementById('sMachine').textContent = machine;
+  document.getElementById('sMethod').textContent = method;
+}
+
+// ===========================
+// OVERALL STATUS
+// ===========================
+async function updateOverallStatus() {
+  const d = document.getElementById('tanggalHari').value;
+  // Read from attendance inputs
+  const mpBelum = +(document.getElementById('mpBelum')?.value||0);
+  const pCuti   = +(document.getElementById('pCuti')?.value||0);
+  const pSakit  = +(document.getElementById('pSakit')?.value||0);
+  const pIjin   = +(document.getElementById('pIjin')?.value||0);
+  const oCuti   = +(document.getElementById('oCuti')?.value||0);
+  const oSakit  = +(document.getElementById('oSakit')?.value||0);
+  const oIjin   = +(document.getElementById('oIjin')?.value||0);
+  const attAbsen = mpBelum+pCuti+pSakit+pIjin+oCuti+oSakit+oIjin;
+
+  // Read from member management sync
+  let mmAbsen = 0;
+  try {
+    const r = localStorage.getItem(`henkaten_absent_summary_${d}_${currentFactory}_${currentShift}`);
+    if(r) mmAbsen = JSON.parse(r).totalAbsen || 0;
+  } catch(e){}
+
+  // Read from daily assignment
+  let assignAbsen = 0;
+  try {
+    const r = localStorage.getItem(`henkaten_assign_${d}_${currentFactory}_${currentShift}`);
+    if(r) {
+      const assignData = JSON.parse(r);
+      Object.values(assignData).forEach(slots=>{
+        slots.forEach(s=>{ if(!s.isSubstitute&&s.status==='absent') assignAbsen++; });
+      });
+    }
+  } catch(e){}
+
+  const totalAbsen = Math.max(attAbsen, mmAbsen, assignAbsen);
+
+  let problemMC = 0;
+  const groups = factoryConfig[currentFactory] || [];
+  let idx=1;
+  for(const g of groups) {
+    for(const m of g.machines) {
+      const mIdx=idx++;
+      if(g.title.includes('Key Persons')) continue;
+      const st = await idbKeyval.get(getKey(`status-${mIdx}`));
+      if(st&&st!=='normal') problemMC++;
+    }
+  }
+
+  const logs = await idbKeyval.get(getKey('logData')) || [];
+  const openLogs = logs.filter(l=>l.tanggal===d&&(l.status==='open'||!l.waktu_selesai)).length;
+
+  document.getElementById('liveAbsen').textContent = totalAbsen;
+  document.getElementById('liveMCProblem').textContent = problemMC;
+  document.getElementById('liveLogOpen').textContent = openLogs;
+
+  let level = 0;
+  if(totalAbsen>=4||problemMC>=2||openLogs>=3) level=3;
+  else if(totalAbsen>=2||problemMC>=1||openLogs>=1) level=2;
+  else if(totalAbsen===1) level=1;
+
+  const cards=['ec-green','ec-yg','ec-yellow','ec-red'];
+  const cls=['active-green','active-yellowgreen','active-yellow','active-red'];
+  const chipCls=['chip-green','chip-yellowgreen','chip-yellow','chip-red'];
+  const chipTxt=['🟢 AMAN — Semua Normal','🟡 PERHATIAN RINGAN — Absen 1','⚠️ PERHATIAN KHUSUS — Absen 2–3','🔴 BAHAYA — Absen ≥4 / MC Problem'];
+  cards.forEach((id,i)=>{ const el=document.getElementById(id); if(!el) return; el.classList.remove(...cls); if(i===level) el.classList.add(cls[i]); });
+  const chip=document.getElementById('statusChip');
+  if(chip) { chip.className=`status-chip ${chipCls[level]}`; chip.textContent=chipTxt[level]; }
+  await updateLogBadge(logs);
+}
+
+// ===========================
+// DETAILED REPORT
+// ===========================
+async function generateDetailedReport() {
+  const d = document.getElementById('tanggalHari').value;
+  const key = getKey('logData');
+  const logs = await idbKeyval.get(key) || [];
+  const todayLogs = logs.filter(l=>l.tanggal===d);
+  const tbody = document.getElementById('reportTableBody');
+  const empty = document.getElementById('reportEmpty');
+  tbody.innerHTML='';
+  if(!todayLogs.length) { empty.style.display='block'; return; }
+  empty.style.display='none';
+  todayLogs.sort((a,b)=>(a.waktu_mulai||'').localeCompare(b.waktu_mulai||''));
+  todayLogs.forEach((log,i)=>{
+    const realIdx=logs.indexOf(log);
+    const isOpen=!log.waktu_selesai||log.status==='open';
+    const row=tbody.insertRow();
+    if(isOpen) row.classList.add('row-open');
+    const dur=isOpen?'<span style="color:var(--red);font-weight:700">ON GOING</span>':(log.durasi||'-');
+    const st=isOpen
+      ?'<span style="background:var(--red);color:#fff;padding:2px 8px;border-radius:10px;font-size:10px">OPEN</span>'
+      :'<span style="background:#27ae60;color:#fff;padding:2px 8px;border-radius:10px;font-size:10px">CLOSED</span>';
+    row.innerHTML=`<td>${i+1}</td><td>${log.tanggal}</td>
+      <td><b>${(log.waktu_mulai||'-').slice(0,5)}</b></td>
+      <td>${(log.waktu_selesai||'-').slice(0,5)}</td>
+      <td>${dur}</td><td>${st}</td>
+      <td>${currentShift}</td><td>${currentFactory}</td>
+      <td><b>${log.lokasi||'-'}</b></td>
+      <td><span style="background:${getStatusColor(log.jenis)};color:#fff;padding:2px 8px;border-radius:10px;font-size:10px">${log.jenis||'-'}</span></td>
+      <td>${log.deskripsi||'-'}</td><td>${log.pic||'-'}</td>
+      <td style="white-space:nowrap">
+        ${isOpen?`<button class="btn-sm btn-close" onclick="closeLog(${realIdx});generateDetailedReport()">✅</button>`:''}
+        <button class="btn-sm btn-edit" onclick="editLogTime(${realIdx});generateDetailedReport()">✏️</button>
+        <button class="btn-sm btn-del" onclick="deleteLog(${realIdx});generateDetailedReport()">🗑️</button>
+      </td>`;
+  });
+}
+
+// ===========================
+// CHART
+// ===========================
+Chart.register(ChartDataLabels);
+function buatDiagram() {
+  const ids=['mpHadir','mpBelum','pCuti','pSakit','pIjin','oCuti','oSakit','oIjin'];
+  const vals = ids.map(id=>+(document.getElementById(id)?.value||0));
+  const total = vals.reduce((a,b)=>a+b,0);
+  const cv=document.getElementById('centerValue');
+  const af=document.getElementById('absenFill');
+  if(!total) {
+    if(cv) cv.textContent='0/0';
+    if(af) { af.style.width='0%'; af.textContent='0%'; }
+    if(chart) chart.destroy(); return;
+  }
+  const pct=((vals[0]/total)*100).toFixed(1);
+  if(cv) cv.textContent=vals[0]+'/'+total;
+  if(af) { af.style.width=pct+'%'; af.textContent=pct+'%'; }
+  if(chart) chart.destroy();
+  chart=new Chart(document.getElementById('myChart'),{
+    type:'doughnut',
+    data:{datasets:[{data:vals,backgroundColor:['#729E3F','#e74c3c','#1F3C88','#5dade2','#FF8F1F','#ff69b4','#8e44ad','#f1c40f'],borderWidth:0}]},
+    options:{cutout:'75%',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:{display:false}}}
+  });
+}
+
+// ===========================
+// EXPORT
+// ===========================
+async function exportDetailedReport() {
+  const d = document.getElementById('tanggalHari').value;
+  const key = getKey('logData');
+  const logs = await idbKeyval.get(key) || [];
+  const todayLogs = logs.filter(l=>l.tanggal===d);
+  const wb=XLSX.utils.book_new();
+  const data=[
+    ['HENKATEN BOARD - PROBLEM REPORT'],
+    [`Factory: ${currentFactory}`,`Date: ${d}`,`Shift: ${currentShift}`,`Generated: ${new Date().toLocaleString()}`],
+    [],
+    ['No','Tanggal','Mulai','Selesai','Durasi','Status','Shift','Factory','Mesin','Tipe','Deskripsi','Penyebab','Countermeasure','PIC']
+  ];
+  todayLogs.forEach((l,i)=>data.push([
+    i+1,l.tanggal||'-',l.waktu_mulai||'-',l.waktu_selesai||'-',l.durasi||'-',
+    (!l.waktu_selesai||l.status==='open')?'OPEN':'CLOSED',
+    currentShift,currentFactory,l.lokasi||'-',l.jenis||'-',
+    l.deskripsi||'-',l.cause||'-',l.counter||'-',l.pic||'-'
+  ]));
+  const ws=XLSX.utils.aoa_to_sheet(data);
+  XLSX.utils.book_append_sheet(wb,ws,'Problem Report');
+  XLSX.writeFile(wb,`HENKATEN_${currentFactory.replace(/ /g,'_')}_${d}_Shift${currentShift}.xlsx`);
+  showToast(`Exported ${todayLogs.length} logs`,'success');
+}
+
+async function exportData() {
+  const d = document.getElementById('tanggalHari').value;
+  const data={
+    metadata:{factory:currentFactory,date:d,shift:currentShift,exportTime:new Date().toISOString()},
+    attendance:{mpHadir:document.getElementById('mpHadir').value,mpBelum:document.getElementById('mpBelum').value,pCuti:document.getElementById('pCuti').value,pSakit:document.getElementById('pSakit').value,pIjin:document.getElementById('pIjin').value,oCuti:document.getElementById('oCuti').value,oSakit:document.getElementById('oSakit').value,oIjin:document.getElementById('oIjin').value},
+    logs:await idbKeyval.get(getKey('logData'))||[]
+  };
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=`henkaten-${currentFactory.replace(/ /g,'_')}-${d}-S${currentShift}.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+  showToast('Data exported!','success');
+}
+
+async function importData() {
+  const input=document.createElement('input'); input.type='file'; input.accept='.json';
+  input.onchange=async e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const reader=new FileReader();
+    reader.onload=async ev=>{
+      try {
+        const d=JSON.parse(ev.target.result);
+        if(!confirm(`Import data?\nFactory: ${d.metadata.factory}\nDate: ${d.metadata.date}\nShift: ${d.metadata.shift}`)) return;
+        if(d.metadata.date) document.getElementById('tanggalHari').value=d.metadata.date;
+        if(d.metadata.factory) currentFactory=d.metadata.factory;
+        if(d.metadata.shift) switchShift(d.metadata.shift);
+        if(d.attendance) { ['mpHadir','mpBelum','pCuti','pSakit','pIjin','oCuti','oSakit','oIjin'].forEach(id=>{ if(d.attendance[id]){document.getElementById(id).value=d.attendance[id];idbKeyval.set(getKey(id),d.attendance[id]);} }); buatDiagram(); }
+        if(d.logs) await idbKeyval.set(getKey('logData'),d.logs);
+        await loadAllData();
+        showToast('Data imported!','success');
+      } catch(ex) { showToast('Error: '+ex.message,'error'); }
+    };
+    reader.readAsText(f);
+  };
+  document.body.appendChild(input); input.click(); setTimeout(()=>input.remove(),100);
+}
+
+// ===========================
+// LOAD ALL DATA
+// ===========================
+async function loadAllData() {
+  showLoading();
+  try {
+    await loadMemberDB(); // load from member management DB
+    renderMachines();
+    populateLogLocations();
+    await loadOrgPhoto();
+
+    // Load attendance — try member management first, then saved inputs
+    const syncOk = await loadAbsenFromMemberMgmt();
+    if(!syncOk) {
+      // Load from IDB inputs
+      const inputs=['mpHadir','mpBelum','pCuti','pSakit','pIjin','oCuti','oSakit','oIjin'];
+      for(const id of inputs) {
+        const v=await idbKeyval.get(getKey(id));
+        if(v!==undefined&&v!==null) document.getElementById(id).value=v;
+      }
+    } else {
+      // Save synced values back to IDB
+      const inputs=['mpHadir','mpBelum','pCuti','pSakit','pIjin','oCuti','oSakit','oIjin'];
+      for(const id of inputs) { await idbKeyval.set(getKey(id), document.getElementById(id).value); }
+    }
+
+    // Restore machine statuses
+    const groups = factoryConfig[currentFactory] || [];
+    let idx=1;
+    for(const g of groups) {
+      for(const m of g.machines) {
+        const mIdx=idx++;
+        const st=(await idbKeyval.get(getKey(`status-${mIdx}`)))||'normal';
+        const sel=document.getElementById(`status-${mIdx}`);
+        if(sel) sel.value=st;
+        const card=document.getElementById(`machine-${mIdx}`);
+        if(card) card.classList.toggle('has-problem',st!=='normal');
+      }
+    }
+
+    await updateReportSummary();
+    await updateOverallStatus();
+    buatDiagram();
+    if(currentPage==='log') await renderLogList();
+    if(currentPage==='report') await generateDetailedReport();
+    localStorage.setItem('henkaten_last_update',Date.now().toString());
+  } catch(e) { showToast('Error loading: '+e.message,'error'); console.error(e); }
+  hideLoading();
+}
+
+// ===========================
+// SWIPE & STORAGE SYNC
+// ===========================
+let touchStartX=0, touchStartY=0;
+document.addEventListener('touchstart',e=>{touchStartX=e.touches[0].clientX;touchStartY=e.touches[0].clientY;},{passive:true});
+document.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-touchStartX, dy=e.changedTouches[0].clientY-touchStartY;
+  if(Math.abs(dx)>60&&Math.abs(dy)<40) { if(dx>0&&touchStartX<40) openDrawer(); else if(dx<0) closeDrawer(); }
+},{passive:true});
+
+let ptrStart=0;
+document.addEventListener('touchstart',e=>{if(window.scrollY===0) ptrStart=e.touches[0].clientY;},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(window.scrollY===0&&e.changedTouches[0].clientY-ptrStart>80){loadAllData();showToast('🔄 Refreshing...','info');}
+},{passive:true});
+
+window.addEventListener('storage',e=>{
+  if(e.key==='henkaten_last_update'||e.key?.startsWith('henkaten_assign_')||e.key?.startsWith('henkaten_absent_')) {
+    loadAllData(); showToast('🔄 Data diperbarui','info');
+  }
+});
+
+// ===========================
+// START
+// ===========================
+function startApp() {
+  document.getElementById('tanggalHari').value = today();
+  clockInterval = setInterval(updateClock,1000); updateClock();
+  loadAllData();
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  if(checkSession()) startApp();
+  document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter') doLogin();});
+});
+window.addEventListener('beforeunload',()=>{if(clockInterval)clearInterval(clockInterval);});
+</script>
+</body>
+</html>

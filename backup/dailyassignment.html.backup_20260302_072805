@@ -1,0 +1,1454 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>HENKATEN BOARD - Penugasan Harian</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Roboto+Condensed:wght@400;600;700&family=Roboto:wght@300;400;500;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/idb-keyval@6/dist/umd.js"></script>
+
+<style>
+:root {
+    --green-primary: #729E3F;
+    --green-secondary: #2E7D32;
+    --orange-primary: #ff8000;
+    --orange-soft: #ff8400;
+    --green-light: #A4C814;
+    --white: #FFFFFF;
+    --text-gray: #2E2E2E;
+    --navy-accent: #1F3C88;
+    --blue-light: #4A90E2;
+    --bg: #f0f4f8;
+    --danger: #e74c3c;
+    --success: #27ae60;
+    --warning: #f39c12;
+    --shadow: 0 4px 16px rgba(0,0,0,0.10);
+    --shadow-hover: 0 8px 28px rgba(0,0,0,0.16);
+    --radius: 12px;
+    --radius-sm: 8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--text-gray);
+    font-size: 14px;
+    overflow-x: hidden;
+}
+
+/* ===== HEADER ===== */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--green-secondary);
+    color: var(--orange-primary);
+    padding: 0 20px;
+    height: 90px;
+    box-sizing: border-box;
+    position: sticky;
+    top: 0;
+    z-index: 300;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+    flex-wrap: nowrap;
+    overflow: hidden;
+}
+
+.header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+    min-width: 200px;
+}
+
+.header-center {
+    font-size: 24px;
+    font-weight: 900;
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 1.5px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    color: var(--orange-primary);
+    text-align: center;
+    flex: 1;
+    padding: 0 20px;
+    min-width: 0;
+}
+
+.header-center span { color: var(--white); font-size: 14px; display: block; font-family: 'Roboto Condensed', sans-serif; font-weight: 600; letter-spacing: 1px; margin-top: 2px; }
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.date-clock-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.1);
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.real-time-clock {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: 1px;
+    background: rgba(0,0,0,0.2);
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.hdr-date {
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.85);
+    font-weight: 600;
+}
+
+/* Shift Toggle */
+.shift-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+    background: rgba(255,255,255,0.1);
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+.shift-label {
+    color: var(--white);
+    font-weight: bold;
+    font-size: 10px;
+    font-family: 'Roboto Condensed', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.shift-buttons { display: flex; gap: 4px; }
+.shift-btn {
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 2px solid var(--orange-primary);
+    background: var(--green-secondary);
+    color: var(--white);
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 12px;
+    transition: all 0.2s;
+    font-family: 'Roboto', sans-serif;
+}
+.shift-btn:hover { background: var(--green-primary); }
+.shift-btn.active { background: var(--orange-primary); color: var(--green-secondary); border-color: var(--white); }
+
+/* Factory Selector */
+.factory-selector {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.1);
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+.factory-label {
+    color: var(--white);
+    font-weight: bold;
+    font-size: 10px;
+    font-family: 'Roboto Condensed', sans-serif;
+    text-transform: uppercase;
+}
+#factorySelect {
+    padding: 5px 8px;
+    border-radius: 4px;
+    border: none;
+    min-width: 110px;
+    font-size: 12px;
+    background: var(--white);
+    color: var(--green-secondary);
+    font-weight: bold;
+    cursor: pointer;
+    font-family: 'Roboto', sans-serif;
+    border: 1px solid var(--green-light);
+}
+
+/* Nav Buttons */
+.btn-header {
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-family: 'Roboto', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+.btn-header.back { background: rgba(255,255,255,0.15); color: var(--white); border: 1px solid rgba(255,255,255,0.3); }
+.btn-header.back:hover { background: rgba(255,255,255,0.25); }
+
+/* ===== ALERT BANNER ===== */
+.alert-banner {
+    background: linear-gradient(90deg, var(--danger) 0%, #c0392b 100%);
+    color: var(--white);
+    padding: 10px 20px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    border-bottom: 3px solid #922b21;
+}
+.alert-banner.show { display: flex; }
+.alert-icon { font-size: 20px; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.7;transform:scale(1.1)} }
+
+/* ===== WATERMARK ===== */
+.watermark {
+    position: fixed; top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    opacity: 0.03; pointer-events: none; z-index: 0;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 120px; font-weight: 900;
+    color: var(--navy-accent); white-space: nowrap;
+}
+
+/* ===== MAIN WRAP ===== */
+.wrap {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 24px 20px;
+    position: relative;
+    z-index: 1;
+}
+
+/* ===== SUMMARY BAR ===== */
+.summary-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+}
+.sum-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 16px 12px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    border: 2px solid var(--green-light);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+.sum-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.sum-num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 5px;
+}
+.sum-lbl {
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #666;
+    font-weight: 700;
+}
+.sum-card.hadir .sum-num   { color: var(--green-primary); }
+.sum-card.absen .sum-num   { color: var(--danger); }
+.sum-card.butuh .sum-num   { color: var(--warning); }
+.sum-card.terisi .sum-num  { color: var(--navy-accent); }
+.sum-card.kosong .sum-num  { color: var(--orange-primary); }
+
+/* ===== TWO PANE ===== */
+.two-pane {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 20px;
+    align-items: start;
+}
+
+/* ===== SECTION HEADER ===== */
+.sec-hdr {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.sec-hdr-text {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--navy-accent);
+}
+.sec-hdr-count {
+    background: var(--green-light);
+    color: var(--text-gray);
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'Roboto Condensed', sans-serif;
+}
+
+/* ===== GROUP BLOCK ===== */
+.group-block {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 2px solid var(--green-light);
+    margin-bottom: 16px;
+    overflow: hidden;
+}
+.group-hdr {
+    background: var(--green-secondary);
+    color: var(--white);
+    padding: 10px 16px;
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.group-hdr.key-persons-hdr { background: linear-gradient(135deg, var(--navy-accent), var(--blue-light)); }
+.g-badge {
+    background: rgba(255,255,255,0.18);
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+}
+.g-badge.warn { background: var(--orange-primary); }
+.machine-list { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+/* ===== MACHINE ROW ===== */
+.machine-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--green-light);
+    background: var(--bg);
+    transition: all 0.15s;
+    min-height: 60px;
+}
+.machine-row:hover { border-color: var(--blue-light); background: rgba(74,144,226,0.05); }
+.machine-row.has-problem { border-color: var(--danger); background: rgba(231,76,60,0.05); }
+.machine-row.all-ok { border-color: var(--green-primary); background: rgba(114,158,63,0.05); }
+.machine-row.partial-absent { border-color: var(--warning); background: rgba(243,156,18,0.05); }
+
+.mc-name {
+    font-family: 'Roboto Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--text-gray);
+    min-width: 105px;
+    max-width: 105px;
+    flex-shrink: 0;
+    line-height: 1.2;
+}
+.mc-status-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 2px solid rgba(0,0,0,0.15);
+}
+.dot-ok     { background: var(--green-primary); }
+.dot-absent { background: var(--danger); }
+.dot-empty  { background: #ccc; }
+.dot-warn   { background: var(--warning); }
+
+/* ===== MEMBER SLOTS ===== */
+.mc-slots { display: flex; gap: 8px; flex: 1; flex-wrap: wrap; align-items: center; }
+
+/* ===== MEMBER CHIP ===== */
+.member-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--white);
+    border: 1.5px solid var(--green-light);
+    border-radius: 24px;
+    padding: 5px 8px 5px 4px;
+    transition: all 0.15s;
+    cursor: default;
+}
+.member-chip.present { border-color: var(--green-primary); background: rgba(114,158,63,0.06); }
+.member-chip.absent  { border-color: var(--danger); background: rgba(231,76,60,0.06); opacity: 0.82; }
+.member-chip.substitute { border-color: var(--orange-primary); background: rgba(255,128,0,0.06); border-style: dashed; }
+.member-chip.empty-slot {
+    border: 2px dashed #bbb;
+    background: transparent;
+    cursor: pointer;
+    color: #999;
+    font-size: 12px;
+    padding: 5px 10px;
+    font-family: 'Roboto Condensed', sans-serif;
+    font-weight: 600;
+}
+.member-chip.empty-slot:hover { border-color: var(--orange-primary); color: var(--orange-primary); background: rgba(255,128,0,0.05); }
+
+.chip-avatar {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--green-light), var(--green-primary));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: 9px; font-weight: 800;
+    color: var(--white);
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 1.5px solid rgba(0,0,0,0.08);
+}
+.chip-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.chip-avatar.absent-av { background: linear-gradient(135deg, #ef9a9a, var(--danger)); }
+.chip-avatar.sub-av    { background: linear-gradient(135deg, var(--orange-soft), var(--orange-primary)); }
+
+.chip-name {
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 85px;
+    color: var(--text-gray);
+}
+.chip-status-tag {
+    font-size: 9px;
+    font-family: 'Roboto Condensed', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 1px 5px;
+    border-radius: 4px;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+.tag-hadir { background: var(--green-primary); color: var(--white); }
+.tag-absen { background: var(--danger); color: var(--white); }
+.tag-sub   { background: var(--orange-primary); color: var(--white); }
+
+.chip-actions { display: flex; gap: 3px; align-items: center; flex-shrink: 0; }
+.chip-btn {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    transition: all 0.15s;
+    flex-shrink: 0;
+}
+.chip-btn.mark-absent  { background: rgba(231,76,60,0.12); color: var(--danger); }
+.chip-btn.mark-present { background: rgba(39,174,96,0.12); color: var(--success); }
+.chip-btn.find-sub     { background: rgba(255,128,0,0.12); color: var(--orange-primary); font-size: 11px; width: 24px; height: 24px; }
+.chip-btn.remove-sub   { background: rgba(231,76,60,0.12); color: var(--danger); }
+.chip-btn:hover { filter: brightness(0.85); transform: scale(1.12); }
+
+/* ===== RIGHT PANE: SUB FINDER ===== */
+.sub-pane { position: sticky; top: 100px; }
+
+.sub-panel {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 2px solid var(--green-light);
+    overflow: hidden;
+}
+
+.sub-panel-hdr {
+    background: linear-gradient(135deg, var(--orange-primary), var(--orange-soft));
+    padding: 16px 18px;
+    color: var(--white);
+    border-bottom: 2px solid var(--orange-soft);
+}
+.sub-panel-hdr h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+.sub-panel-hdr p { font-size: 12px; opacity: 0.88; font-family: 'Roboto', sans-serif; }
+.sub-context {
+    background: rgba(0,0,0,0.15);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    margin-top: 10px;
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    display: none;
+}
+.sub-context.show { display: block; }
+
+.sub-search-wrap {
+    padding: 14px 14px 10px;
+    border-bottom: 2px solid var(--green-light);
+    background: rgba(164,200,20,0.05);
+}
+.sub-search {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid var(--green-light);
+    border-radius: var(--radius-sm);
+    font-family: 'Roboto', sans-serif;
+    font-size: 14px;
+    background: var(--white);
+    color: var(--text-gray);
+    transition: border-color 0.2s;
+}
+.sub-search:focus { outline: none; border-color: var(--green-primary); box-shadow: 0 0 0 3px rgba(114,158,63,0.1); }
+.sub-hint { font-size: 11px; color: #888; margin-top: 6px; font-family: 'Roboto Condensed', sans-serif; font-weight: 600; }
+
+/* Candidate list */
+.candidate-list {
+    max-height: 460px;
+    overflow-y: auto;
+    padding: 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.candidate-list::-webkit-scrollbar { width: 6px; }
+.candidate-list::-webkit-scrollbar-track { background: var(--bg); border-radius: 3px; }
+.candidate-list::-webkit-scrollbar-thumb { background: var(--green-primary); border-radius: 3px; }
+.candidate-list::-webkit-scrollbar-thumb:hover { background: var(--green-secondary); }
+
+/* Candidate card */
+.candidate-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 8px 12px;
+    border-radius: var(--radius);
+    border: 2px solid var(--green-light);
+    background: var(--bg);
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: center;
+}
+.candidate-card:hover {
+    border-color: var(--orange-primary);
+    background: rgba(255,128,0,0.05);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(255,128,0,0.15);
+}
+.candidate-card.is-absent { opacity: 0.4; pointer-events: none; border-color: #ddd; }
+
+.cand-av {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--green-light), var(--green-primary));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: 20px; font-weight: 900;
+    color: var(--white);
+    overflow: hidden;
+    border: 3px solid var(--green-primary);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+.cand-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.cand-av.working { border-color: var(--warning); }
+
+.cand-name {
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-gray);
+    line-height: 1.25;
+    word-break: break-word;
+}
+.cand-working-label {
+    font-size: 10px;
+    font-family: 'Roboto Condensed', sans-serif;
+    font-weight: 700;
+    color: var(--warning);
+    background: rgba(243,156,18,0.12);
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--warning);
+    text-transform: uppercase;
+}
+.cand-select-btn {
+    width: 100%;
+    padding: 8px 0;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: var(--orange-primary);
+    color: var(--white);
+    font-family: 'Roboto Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.cand-select-btn:hover { background: var(--orange-soft); transform: scale(1.04); }
+
+/* Sub idle */
+.sub-idle {
+    padding: 36px 18px;
+    text-align: center;
+    color: #bbb;
+}
+.sub-idle .idle-icon { font-size: 48px; margin-bottom: 14px; }
+.sub-idle h3 { font-family: 'Orbitron', sans-serif; font-size: 15px; font-weight: 800; color: #ccc; margin-bottom: 8px; }
+.sub-idle p { font-size: 12px; line-height: 1.7; color: #aaa; }
+
+/* Sub empty */
+.sub-empty { text-align: center; padding: 30px 16px; color: #aaa; grid-column: 1/-1; }
+.sub-empty .empty-ico { font-size: 40px; margin-bottom: 10px; }
+.sub-empty p { font-size: 13px; line-height: 1.6; }
+
+/* ===== MODAL ===== */
+.modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 500;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+}
+.modal-bg.open { opacity: 1; pointer-events: all; }
+.modal-box {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    width: 100%;
+    max-width: 420px;
+    transform: scale(0.94) translateY(20px);
+    transition: transform 0.22s;
+    overflow: hidden;
+}
+.modal-bg.open .modal-box { transform: scale(1) translateY(0); }
+.modal-mhdr {
+    background: linear-gradient(135deg, var(--green-secondary), var(--navy-accent));
+    padding: 16px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.modal-mtitle {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 15px; font-weight: 900;
+    color: var(--white); letter-spacing: 0.5px;
+}
+.modal-close {
+    width: 30px; height: 30px;
+    border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.35);
+    background: transparent; color: var(--white);
+    font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+}
+.modal-close:hover { background: rgba(255,255,255,0.15); }
+.modal-mbody { padding: 20px; }
+.modal-mfoot {
+    padding: 0 20px 20px;
+    display: flex; gap: 10px; justify-content: flex-end;
+}
+.btn-m {
+    padding: 10px 22px;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-family: 'Roboto', sans-serif;
+    font-weight: 700; font-size: 13px;
+    cursor: pointer; transition: all 0.15s;
+    min-width: 100px;
+}
+.btn-m.cancel { background: var(--bg); color: #555; border: 2px solid #ddd; }
+.btn-m.cancel:hover { background: #e0e0e0; }
+.btn-m.confirm { background: var(--danger); color: var(--white); }
+.btn-m.confirm:hover { background: #c0392b; }
+
+/* Reason Grid */
+.reason-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.reason-btn {
+    padding: 12px 8px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--green-light);
+    background: var(--bg);
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s;
+    text-align: center; color: var(--text-gray);
+}
+.reason-btn:hover { border-color: var(--danger); background: rgba(231,76,60,0.06); color: var(--danger); }
+.reason-btn.selected { background: var(--danger); color: var(--white); border-color: var(--danger); }
+
+/* ===== TOAST ===== */
+.toasts {
+    position: fixed;
+    top: 100px; right: 20px;
+    z-index: 999;
+    display: flex; flex-direction: column; gap: 8px;
+    pointer-events: none;
+}
+.toast-item {
+    background: var(--white);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 10px;
+    min-width: 250px;
+    border-left: 4px solid var(--green-primary);
+    animation: tIn 0.25s ease, tOut 0.3s ease 3.2s forwards;
+    pointer-events: all;
+}
+.toast-item.err  { border-left-color: var(--danger); }
+.toast-item.warn { border-left-color: var(--warning); }
+.toast-msg { font-size: 13px; font-weight: 600; color: var(--text-gray); line-height: 1.4; }
+@keyframes tIn  { from{transform:translateX(110%);opacity:0} to{transform:translateX(0);opacity:1} }
+@keyframes tOut { from{opacity:1} to{opacity:0;transform:translateX(110%)} }
+
+/* ===== SAVE BAR ===== */
+.save-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--navy-accent);
+    padding: 12px 24px;
+    display: none;
+    align-items: center;
+    gap: 16px;
+    z-index: 200;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
+    border-top: 3px solid var(--orange-primary);
+}
+.save-bar.show { display: flex; }
+.save-bar-msg { color: rgba(255,255,255,0.85); font-size: 14px; font-weight: 600; flex: 1; font-family: 'Roboto', sans-serif; }
+.save-bar-msg strong { color: var(--orange-primary); }
+.btn-save {
+    padding: 9px 24px;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: var(--green-primary);
+    color: var(--white);
+    font-family: 'Roboto', sans-serif;
+    font-weight: 800; font-size: 14px;
+    cursor: pointer; transition: all 0.15s;
+}
+.btn-save:hover { background: var(--green-secondary); transform: translateY(-1px); }
+.btn-save-discard {
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid rgba(255,255,255,0.25);
+    background: transparent; color: rgba(255,255,255,0.65);
+    font-family: 'Roboto', sans-serif;
+    font-weight: 600; font-size: 13px;
+    cursor: pointer; transition: all 0.15s;
+}
+.btn-save-discard:hover { background: rgba(255,255,255,0.1); color: var(--white); }
+
+/* ===== LOADING ===== */
+.loading-scr {
+    position: fixed; inset: 0;
+    background: rgba(240,244,248,0.92);
+    z-index: 999;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 18px;
+}
+.loading-scr.gone { display: none; }
+.spin {
+    width: 48px; height: 48px;
+    border: 5px solid var(--green-light);
+    border-top-color: var(--orange-primary);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-txt {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 15px; font-weight: 700;
+    color: var(--navy-accent);
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1100px) {
+    .two-pane { grid-template-columns: 1fr; }
+    .sub-pane { position: static; }
+}
+@media(max-width:768px) {
+    .header { height: auto; flex-wrap: wrap; padding: 10px; gap: 8px; }
+    .header-center { order: -1; width: 100%; }
+    .summary-bar { grid-template-columns: repeat(3,1fr); }
+    .wrap { padding: 14px 12px; }
+    .mc-name { min-width: 80px; max-width: 80px; font-size: 12px; }
+}
+@media(max-width:480px) {
+    .summary-bar { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- WATERMARK -->
+<div class="watermark">HENKATEN</div>
+
+<!-- LOADING -->
+<div class="loading-scr" id="loadingScr">
+    <div class="spin"></div>
+    <div class="loading-txt">Memuat data shift...</div>
+</div>
+
+<!-- TOAST -->
+<div class="toasts" id="toastBox"></div>
+
+<!-- SAVE BAR -->
+<div class="save-bar" id="saveBar">
+    <div class="save-bar-msg">Ada <strong id="changeCount">0</strong> perubahan belum disimpan</div>
+    <button class="btn-save-discard" onclick="discardChanges()">↩ Batalkan</button>
+    <button class="btn-save" onclick="saveAssignments()">💾 Simpan</button>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="header-left">
+        <div class="date-clock-container">
+            <div class="hdr-date" id="hdrDate"></div>
+            <div class="real-time-clock" id="realTimeClock">00:00:00</div>
+        </div>
+    </div>
+
+    <div class="header-center">
+        HENKATEN <span style="color:var(--orange-primary)">BOARD</span>
+        <span>📋 PENUGASAN HARIAN</span>
+    </div>
+
+    <div class="header-right">
+        <div class="shift-selector">
+            <div class="shift-label">SHIFT</div>
+            <div class="shift-buttons">
+                <button class="shift-btn active" id="btnShiftA" onclick="setShift('A')">A</button>
+                <button class="shift-btn" id="btnShiftB" onclick="setShift('B')">B</button>
+            </div>
+        </div>
+        <div class="factory-selector">
+            <div class="factory-label">FACTORY</div>
+            <select id="factorySelect" onchange="onContextChange()">
+                <option value="Factory 2">Factory 2</option>
+                <option value="Factory 3 & 4">Factory 3 & 4</option>
+            </select>
+        </div>
+        <button class="btn-header back" onclick="window.history.back()">← Kembali</button>
+    </div>
+</div>
+
+<!-- ALERT BANNER -->
+<div class="alert-banner" id="alertBanner">
+    <span class="alert-icon">🚨</span>
+    <span id="alertText">Ada posisi yang belum terisi!</span>
+</div>
+
+<!-- MAIN -->
+<div class="wrap">
+
+    <!-- SUMMARY -->
+    <div class="summary-bar">
+        <div class="sum-card hadir">
+            <div class="sum-num" id="sumHadir">0</div>
+            <div class="sum-lbl">Member Hadir</div>
+        </div>
+        <div class="sum-card absen">
+            <div class="sum-num" id="sumAbsen">0</div>
+            <div class="sum-lbl">Tidak Masuk</div>
+        </div>
+        <div class="sum-card butuh">
+            <div class="sum-num" id="sumButuh">0</div>
+            <div class="sum-lbl">Butuh Pengganti</div>
+        </div>
+        <div class="sum-card terisi">
+            <div class="sum-num" id="sumTerisi">0</div>
+            <div class="sum-lbl">Pengganti Terisi</div>
+        </div>
+        <div class="sum-card kosong">
+            <div class="sum-num" id="sumKosong">0</div>
+            <div class="sum-lbl">Posisi Kosong</div>
+        </div>
+    </div>
+
+    <!-- TWO PANE -->
+    <div class="two-pane">
+
+        <!-- LEFT: Board -->
+        <div id="machineBoard">
+            <div class="sec-hdr">
+                <div class="sec-hdr-text">📋 PAPAN PENUGASAN MESIN</div>
+                <div class="sec-hdr-count" id="boardCount">0 mesin</div>
+            </div>
+            <div id="groupsContainer"></div>
+        </div>
+
+        <!-- RIGHT: Sub Finder -->
+        <div class="sub-pane">
+            <div class="sub-panel">
+                <div class="sub-panel-hdr">
+                    <h2>🔍 Cari Pengganti</h2>
+                    <p>Klik tombol <strong>Cari Pengganti</strong> pada member yang absen</p>
+                    <div class="sub-context" id="subContext"></div>
+                </div>
+                <div class="sub-idle" id="subIdle">
+                    <div class="idle-icon">👆</div>
+                    <h3>Belum Ada Pilihan</h3>
+                    <p>Tandai member yang absen terlebih dahulu,<br>lalu klik tombol <strong style="color:var(--orange-primary)">🔍</strong><br>untuk melihat kandidat pengganti.</p>
+                </div>
+                <div id="subActive" style="display:none;">
+                    <div class="sub-search-wrap">
+                        <input type="text" class="sub-search" id="subSearch" placeholder="🔍 Cari nama..." oninput="renderCandidates()">
+                        <div class="sub-hint">Menampilkan member aktif shift & factory yang sama</div>
+                    </div>
+                    <div class="candidate-list" id="candidateList"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- MODAL: ABSEN -->
+<div class="modal-bg" id="absenModal" onclick="closeOnBg(event,'absenModal')">
+    <div class="modal-box">
+        <div class="modal-mhdr">
+            <div class="modal-mtitle" id="absenModalTitle">Tandai Tidak Masuk</div>
+            <button class="modal-close" onclick="closeModal('absenModal')">×</button>
+        </div>
+        <div class="modal-mbody">
+            <div style="font-size:14px;color:#555;margin-bottom:4px;font-family:'Roboto Condensed',sans-serif;font-weight:700;">Alasan tidak masuk:</div>
+            <div class="reason-grid">
+                <button class="reason-btn" data-reason="Sakit" onclick="selectReason(this)">🤒 Sakit</button>
+                <button class="reason-btn" data-reason="Cuti" onclick="selectReason(this)">📅 Cuti</button>
+                <button class="reason-btn" data-reason="Ijin" onclick="selectReason(this)">📝 Ijin</button>
+                <button class="reason-btn" data-reason="Alpha" onclick="selectReason(this)">❓ Tidak Diketahui</button>
+            </div>
+        </div>
+        <div class="modal-mfoot">
+            <button class="btn-m cancel" onclick="closeModal('absenModal')">Batal</button>
+            <button class="btn-m confirm" onclick="confirmAbsent()">✅ Konfirmasi</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  KONFIGURASI (sama persis dengan admin/tv)
+// ══════════════════════════════════════════════════════
+const FACTORY_CONFIG = {
+    "Factory 2": [
+        { title:"Key Persons", machines:["GL","TL Resin","TL Assy (1)","TL Assy (2)","KY Resin","KY Assy (1)","KY Assy (2)"] },
+        { title:"Resin Injection", machines:["#01-2500T","#02-3500T","#03-3500T","#04-2500T","#05-3500T","#06-2500T","#07-2500T","#08-2500T","Crane 30T","Trans. Part","Trans. Matl"] },
+        { title:"Robot Assembly", machines:["Robot 1","Robot 2","Robot 3","Robot 4","Robot 5","Quality"] },
+        { title:"SPS & Setting", machines:["SPS","Setting FG","Repair Part"] },
+        { title:"Position & Final Check", machines:["Pos 1","Pos 2","Pos 3","Final Check","Setting Fax","Repair Part","Trans. Child Part"] }
+    ],
+    "Factory 3 & 4": [
+        { title:"Key Persons", machines:["GL","TL Resin 1","TL Resin 2","KY Resin"] },
+        { title:"Factory 3 - Resin Injection", machines:["#01-1300T","#02-1300T","Q/Gate D.G.","#03-1300T","#04-1050T","#05-2500T","#06-1600T","#07-2500T","Assy #07&#08","#08-2500T","#09-1600T","#10-1600T","#10&13-650T","#14-650T","MC Vibration","Crane 18T","Crane 7.5T","Trans. Matl","Trans. Part","Trans.Box"] },
+        { title:"Factory 4 - Resin Injection", machines:["#01-350T","#08-350T","Crane&Matl","Assy 1","Assy 2","Assy 3"] }
+    ]
+};
+
+const CIRCLE_COUNT = {
+    "Factory 2": {
+        "Key Persons":{"GL":1,"TL Resin":1,"TL Assy (1)":1,"TL Assy (2)":1,"KY Resin":1,"KY Assy (1)":1,"KY Assy (2)":1},
+        "Resin Injection":{"#01-2500T":3,"#02-3500T":2,"#03-3500T":1,"#04-2500T":1,"#05-3500T":1,"#06-2500T":2,"#07-2500T":1,"#08-2500T":1,"Crane 30T":2,"Trans. Part":2,"Trans. Matl":2},
+        "Robot Assembly":{"Robot 1":2,"Robot 2":2,"Robot 3":1,"Robot 4":2,"Robot 5":2,"Quality":1},
+        "SPS & Setting":{"SPS":2,"Setting FG":2,"Repair Part":1},
+        "Position & Final Check":{"Pos 1":1,"Pos 2":1,"Pos 3":1,"Final Check":2,"Setting Fax":1,"Repair Part":1,"Trans. Child Part":1}
+    },
+    "Factory 3 & 4": {
+        "Key Persons":{"GL":1,"TL Resin 1":1,"TL Resin 2":1,"KY Resin":1},
+        "Factory 3 - Resin Injection":{"#01-1300T":3,"#02-1300T":2,"Q/Gate D.G.":1,"#03-1300T":1,"#04-1050T":1,"#05-2500T":3,"#06-1600T":2,"#07-2500T":1,"Assy #07&#08":1,"#08-2500T":1,"#09-1600T":1,"#10-1600T":2,"#10&13-650T":1,"#14-650T":1,"MC Vibration":1,"Crane 18T":1,"Crane 7.5T":1,"Trans. Matl":1,"Trans. Part":1,"Trans.Box":1},
+        "Factory 4 - Resin Injection":{"#01-350T":1,"#08-350T":2,"Crane&Matl":1,"Assy 1":1,"Assy 2":1,"Assy 3":1}
+    }
+};
+
+const MEMBER_DATA_DEFAULT = {
+    "Factory 2":{
+        shift_a:["Heri Waluya","Enu Y.","Jamson R.","Endang S.","Jamson R.","A. Latif","M. Fadli","Bagus T.","Didin P.","Wahyu U.","Fariq N.","Sulthan","Nugroho","M. Daffa","M. Rizki","M. Irsan","Candra W.","Fahry A.","Niko F.","Ketut B.","Rico J.","Wahyu M.","Ujang K.","Saptadi","Robby","Pilatus R.","Ali N.","Maisal N.","Gunawan W.","Warsito","Saprigon","Ego Wirya","Yosep A.","Ahmad Rifki","Andjar T.","M. Wahyudin","Herry S.","Sukma W.","Aman B.","Dede J.","Fadil M.","Dloan Munthu","Tajul A.","Siska S.","Pandu P.","Junedi S.","Barhalen","Eko R."],
+        shift_b:["Riki Suhendi","Suprayogi","Heri Jumanto","Dede Saleh","Gunawan","Diwinanto","Arif W.","Andri S.","Zuliyatno","Yaman","Rhaka A.","Alfan","Avian A.","Ricky Z.","Sheva R.","Raldyas","Chardon S.","M. Shofwan","Rahmat H.","Sahrulloh","Slamet R.","Leonard","Rahmat H.","Untara I.","Adit Tria","Irham M.","Febriana","M. Al Ghifari","Chairil A.","Wahyu P.","Dedi S.","Toto S.","Doharles","Chairul F.","Akbar S.","Rizal A.","Yulih","Yugo K.","Fakhih A.","Rafli N.","Mardi","Dzulfi R.","Sindi N.","Arya N.","Adib A.","Achmad F.","Ardal F."]
+    },
+    "Factory 3 & 4":{
+        shift_a:["Yayan","Abdul Rahman","Haidar","Pepen","M.Sahrul","Sunarto","Nur Galih B.","Luthfi S.","Haryadi","Vicky J.","Seftiaji","Hotnida S.","Asep S.","Yuniarti","Suryati N.","Fajar O.","Teguh S.","Dwi Indra","Sugeng P.","Agus H.","M. Rizky","Rosidi","Rudi R.","Bagus P.","Ach. Kurniawan","Monita O.","Edith S","M. Syaifulloh","Dani R.","Asep S.","Sujianto","Dadi","Wahyudiansyah","Deni I.","Rumin","Trisila","Sulistiani","Mikar K."],
+        shift_b:["Fatra","Lukman","Supardi","Eko Wiji","H. Azam","Zahro K.","Nasan","Didi J.","Anik","M. Dhika","Eko Saputra","Sri P.","Syaiful H.","Edi J","Sahid H.","M. Rivaldi","Muhaemin","Fadli Y.","Bambang B.","Suhendra","Saiful A.","Fajar R.","Adriyo F.","Netty L.","Andika B.","Yahwan K.","Ruswandi","Herdi K.","Sadih","Yanto K.","Ari S.","Christina S.","Yudi S."]
+    }
+};
+
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+let currentFactory = 'Factory 2';
+let currentShift   = 'A';
+let currentDate    = new Date().toISOString().split('T')[0];
+let allMembersDB   = [];
+let assignments    = {};
+let savedAssignments = {};
+let hasUnsavedChanges = false;
+let pendingAbsentTarget = null;
+let selectedAbsentReason = '';
+let activeFindTarget = null;
+
+const DB_KEY     = 'henkaten_members_v2';
+function assignKey() { return `henkaten_assign_${currentDate}_${currentFactory}_${currentShift}`; }
+
+// ══════════════════════════════════════════════════════
+//  CLOCK
+// ══════════════════════════════════════════════════════
+function updateClock() {
+    document.getElementById('realTimeClock').textContent =
+        new Date().toLocaleTimeString('en-GB', { hour12: false });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+async function init() {
+    document.getElementById('hdrDate').textContent = formatDate(currentDate);
+    try {
+        let raw = await idbKeyval.get(DB_KEY) || localStorage.getItem(DB_KEY);
+        allMembersDB = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : buildDefaultMembers();
+    } catch(e) { allMembersDB = buildDefaultMembers(); }
+    await loadAssignments();
+    buildDefaultAssignments();
+    render();
+    hideLoading();
+}
+
+function buildDefaultMembers() {
+    const out = []; let id = 1;
+    for (const [factory, shifts] of Object.entries(MEMBER_DATA_DEFAULT)) {
+        ['shift_a','shift_b'].forEach(sk => {
+            (shifts[sk]||[]).filter(n=>n&&n.trim()).forEach(nama => {
+                const shift = sk === 'shift_a' ? 'A' : 'B';
+                const ex = out.find(m => m.nama===nama && m.factory===factory);
+                if (ex) { if (ex.shift !== shift) ex.shift = 'AB'; return; }
+                out.push({ id:`MBR-${String(id++).padStart(4,'0')}`, nama:nama.trim(), factory, shift, status:'aktif', foto:null });
+            });
+        });
+    }
+    return out;
+}
+
+async function loadAssignments() {
+    try {
+        let raw = await idbKeyval.get(assignKey()) || localStorage.getItem(assignKey());
+        if (raw) { assignments = typeof raw === 'string' ? JSON.parse(raw) : raw; savedAssignments = JSON.parse(JSON.stringify(assignments)); return; }
+    } catch(e) {}
+    assignments = {};
+}
+
+function getOrderedNames() {
+    const sk = currentShift === 'A' ? 'shift_a' : 'shift_b';
+    const fm = allMembersDB.filter(m => m.factory === currentFactory && m.status === 'aktif' && (m.shift === currentShift || m.shift === 'AB'));
+    return fm.length > 0 ? fm.map(m => m.nama) : (MEMBER_DATA_DEFAULT[currentFactory]?.[sk] || []).filter(n => n && n.trim());
+}
+
+function buildDefaultAssignments() {
+    const groups = FACTORY_CONFIG[currentFactory] || [];
+    const names = getOrderedNames();
+    let ni = 0;
+    groups.forEach(group => {
+        group.machines.forEach(mac => {
+            const key = machineKey(mac, group.title);
+            if (assignments[key]) return;
+            const count = CIRCLE_COUNT[currentFactory]?.[group.title]?.[mac] || 2;
+            assignments[key] = Array.from({length: count}, () => {
+                const name = names[ni] || '';
+                const mo = allMembersDB.find(m => m.nama === name && m.factory === currentFactory);
+                ni++;
+                return { memberName: name, foto: mo?.foto || null, status: 'present', absentReason: '', isSubstitute: false, substituteFor: null };
+            });
+        });
+    });
+}
+
+function machineKey(mac, grp) { return `${grp}::${mac}`; }
+
+// ══════════════════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════════════════
+function render() { renderBoard(); updateSummary(); renderCandidates(); updateSaveBar(); updateAlertBanner(); }
+
+function renderBoard() {
+    const groups = FACTORY_CONFIG[currentFactory] || [];
+    const container = document.getElementById('groupsContainer');
+    let total = 0;
+    container.innerHTML = groups.map(group => {
+        total += group.machines.length;
+        const isKP = group.title.includes('Key Persons');
+        const problemCount = group.machines.filter(m => {
+            return (assignments[machineKey(m, group.title)] || []).some(s => s.status === 'absent' && !s.isSubstitute);
+        }).length;
+        const machinesHtml = group.machines.map(mac => {
+            const key = machineKey(mac, group.title);
+            return renderMachineRow(mac, group.title, key, assignments[key] || []);
+        }).join('');
+        return `
+        <div class="group-block">
+            <div class="group-hdr ${isKP ? 'key-persons-hdr' : ''}">
+                <span>${isKP ? '👑 ' : '🔧 '}${group.title}</span>
+                ${problemCount > 0
+                    ? `<span class="g-badge warn">⚠ ${problemCount} absen</span>`
+                    : `<span class="g-badge">${group.machines.length} mesin</span>`}
+            </div>
+            <div class="machine-list">${machinesHtml}</div>
+        </div>`;
+    }).join('');
+    document.getElementById('boardCount').textContent = `${total} mesin`;
+}
+
+function renderMachineRow(mac, grp, key, slots) {
+    const hasAbsent  = slots.some(s => s.status === 'absent' && !s.isSubstitute);
+    const allAbsent  = slots.length > 0 && slots.every(s => s.status === 'absent' && !s.isSubstitute);
+    let rowClass = allAbsent ? 'has-problem' : hasAbsent ? 'partial-absent' : slots.length > 0 ? 'all-ok' : '';
+    const dotClass  = allAbsent ? 'dot-absent' : hasAbsent ? 'dot-warn' : slots.length > 0 ? 'dot-ok' : 'dot-empty';
+    const slotsHtml = slots.map((s, i) => renderSlot(s, i, key)).join('');
+    return `
+    <div class="machine-row ${rowClass}">
+        <div class="mc-status-dot ${dotClass}"></div>
+        <div class="mc-name">${esc(mac)}</div>
+        <div class="mc-slots">${slotsHtml}</div>
+    </div>`;
+}
+
+function renderSlot(slot, idx, key) {
+    const kEsc = esc(key);
+    if (!slot.memberName) {
+        return `<div class="member-chip empty-slot" onclick="openSubFinderForEmpty('${kEsc}',${idx})">+ Tambah</div>`;
+    }
+    if (slot.isSubstitute) {
+        return `
+        <div class="member-chip substitute">
+            <div class="chip-avatar sub-av">${slot.foto ? `<img src="${slot.foto}">` : getInitials(slot.memberName)}</div>
+            <div style="display:flex;flex-direction:column;min-width:0;">
+                <div class="chip-name">${esc(slot.memberName)}</div>
+                <span class="chip-status-tag tag-sub">Pengganti</span>
+            </div>
+            <div class="chip-actions">
+                <button class="chip-btn remove-sub" onclick="removeSubstitute('${kEsc}',${idx})" title="Hapus pengganti">✕</button>
+            </div>
+        </div>`;
+    }
+    const isAbsent = slot.status === 'absent';
+    return `
+    <div class="member-chip ${isAbsent ? 'absent' : 'present'}">
+        <div class="chip-avatar ${isAbsent ? 'absent-av' : ''}">${slot.foto ? `<img src="${slot.foto}">` : getInitials(slot.memberName)}</div>
+        <div style="display:flex;flex-direction:column;min-width:0;">
+            <div class="chip-name">${esc(slot.memberName)}</div>
+            <span class="chip-status-tag ${isAbsent ? 'tag-absen' : 'tag-hadir'}">${isAbsent ? (slot.absentReason||'Absen') : 'Hadir'}</span>
+        </div>
+        <div class="chip-actions">
+            ${isAbsent
+                ? `<button class="chip-btn mark-present" onclick="markPresent('${kEsc}',${idx})" title="Tandai Hadir">✔</button>
+                   <button class="chip-btn find-sub" onclick="openSubFinder('${kEsc}',${idx})" title="Cari Pengganti">🔍</button>`
+                : `<button class="chip-btn mark-absent" onclick="openAbsenModal('${kEsc}',${idx},'${esc(slot.memberName)}')" title="Tandai Tidak Masuk">✕</button>`
+            }
+        </div>
+    </div>`;
+}
+
+function updateSummary() {
+    let hadir = 0, absen = 0, butuh = 0, terisi = 0;
+
+    Object.values(assignments).forEach(slots => {
+        slots.forEach(slot => {
+            if (!slot.memberName || slot.isSubstitute) return;
+            if (slot.status === 'absent') {
+                absen++;
+                // Count how many substitutes fill this slot
+                const subCount = slots.filter(s => s.isSubstitute && s.substituteFor === slots.indexOf(slot)).length;
+                butuh++;
+                if (subCount > 0) terisi++;
+            } else {
+                hadir++;
+            }
+        });
+    });
+
+    document.getElementById('sumHadir').textContent  = hadir;
+    document.getElementById('sumAbsen').textContent  = absen;
+    document.getElementById('sumButuh').textContent  = butuh;
+    document.getElementById('sumTerisi').textContent = terisi;
+    document.getElementById('sumKosong').textContent = Math.max(0, butuh - terisi);
+}
+
+function updateAlertBanner() {
+    let kosong = 0;
+    Object.values(assignments).forEach(slots => {
+        const ab  = slots.filter(s => !s.isSubstitute && s.status === 'absent').length;
+        const sub = slots.filter(s => s.isSubstitute).length;
+        kosong += Math.max(0, ab - sub);
+    });
+    const banner = document.getElementById('alertBanner');
+    if (kosong > 0) {
+        document.getElementById('alertText').textContent = `⚠ Ada ${kosong} posisi kosong belum ada penggantinya!`;
+        banner.classList.add('show');
+    } else { banner.classList.remove('show'); }
+}
+
+// ══════════════════════════════════════════════════════
+//  ABSENT / PRESENT
+// ══════════════════════════════════════════════════════
+function openAbsenModal(key, idx, memberName) {
+    pendingAbsentTarget = { key, idx, memberName };
+    selectedAbsentReason = '';
+    document.getElementById('absenModalTitle').textContent = `Tandai Tidak Masuk: ${memberName}`;
+    document.querySelectorAll('.reason-btn').forEach(b => b.classList.remove('selected'));
+    openModal('absenModal');
+}
+
+function selectReason(btn) {
+    document.querySelectorAll('.reason-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedAbsentReason = btn.dataset.reason;
+}
+
+function confirmAbsent() {
+    if (!pendingAbsentTarget) return;
+    const { key, idx } = pendingAbsentTarget;
+    if (!assignments[key]?.[idx]) return;
+    assignments[key][idx].status = 'absent';
+    assignments[key][idx].absentReason = selectedAbsentReason || 'Absen';
+    markChanged(); closeModal('absenModal'); render();
+    toast(`🔴 ${pendingAbsentTarget.memberName} tidak masuk (${selectedAbsentReason||'Absen'})`, 'warn');
+    pendingAbsentTarget = null;
+}
+
+function markPresent(key, idx) {
+    if (!assignments[key]?.[idx]) return;
+    const name = assignments[key][idx].memberName;
+    assignments[key][idx].status = 'present';
+    assignments[key][idx].absentReason = '';
+    const si = assignments[key].findIndex(s => s.isSubstitute && s.substituteFor === idx);
+    if (si !== -1) assignments[key].splice(si, 1);
+    markChanged(); render();
+    toast(`✅ ${name} ditandai hadir kembali`, 'ok');
+}
+
+// ══════════════════════════════════════════════════════
+//  SUBSTITUTE FINDER
+// ══════════════════════════════════════════════════════
+function openSubFinder(key, idx) {
+    activeFindTarget = { key, idx };
+    const slot = assignments[key]?.[idx];
+    const mac  = key.split('::')[1];
+    document.getElementById('subIdle').style.display   = 'none';
+    document.getElementById('subActive').style.display = 'block';
+    document.getElementById('subSearch').value = '';
+    const ctx = document.getElementById('subContext');
+    ctx.className = 'sub-context show';
+    ctx.textContent = `Mencari pengganti untuk: ${slot?.memberName||'?'} → ${mac}`;
+    renderCandidates();
+    if (window.innerWidth <= 1100) document.querySelector('.sub-pane').scrollIntoView({ behavior: 'smooth' });
+}
+
+function openSubFinderForEmpty(key, idx) {
+    activeFindTarget = { key, idx, isEmptySlot: true };
+    document.getElementById('subIdle').style.display   = 'none';
+    document.getElementById('subActive').style.display = 'block';
+    document.getElementById('subSearch').value = '';
+    const ctx = document.getElementById('subContext');
+    ctx.className = 'sub-context show';
+    ctx.textContent = `Menambah member ke: ${key.split('::')[1]}`;
+    renderCandidates();
+}
+
+function renderCandidates() {
+    if (!activeFindTarget) return;
+    const list = document.getElementById('candidateList');
+    const q = (document.getElementById('subSearch')?.value || '').toLowerCase().trim();
+    const absentNames = new Set();
+    Object.values(assignments).forEach(slots => slots.forEach(s => { if (s.status === 'absent' && !s.isSubstitute) absentNames.add(s.memberName); }));
+    const workingNames = new Set();
+    Object.values(assignments).forEach(slots => slots.forEach(s => { if (s.memberName && (s.status === 'present' || s.isSubstitute)) workingNames.add(s.memberName); }));
+    let cands = allMembersDB.filter(m =>
+        m.status === 'aktif' && m.factory === currentFactory &&
+        (m.shift === currentShift || m.shift === 'AB') &&
+        !absentNames.has(m.nama)
+    );
+    if (q) cands = cands.filter(m => m.nama.toLowerCase().includes(q));
+    cands.sort((a,b) => {
+        const af = !workingNames.has(a.nama), bf = !workingNames.has(b.nama);
+        if (af !== bf) return bf - af;
+        return a.nama.localeCompare(b.nama);
+    });
+    if (!cands.length) {
+        list.innerHTML = `<div class="sub-empty"><div class="empty-ico">🔍</div><p>Tidak ada member tersedia untuk shift ini.</p></div>`;
+        return;
+    }
+    list.innerHTML = cands.map(m => {
+        const isWorking = workingNames.has(m.nama);
+        const av = m.foto ? `<img src="${m.foto}">` : getInitials(m.nama);
+        return `
+        <div class="candidate-card" onclick="assignSubstitute('${esc(m.nama)}','${esc(m.foto||'')}')">
+            <div class="cand-av ${isWorking?'working':''}">${av}</div>
+            <div class="cand-name">${esc(m.nama)}</div>
+            ${isWorking ? `<div class="cand-working-label">Sdh Bertugas</div>` : ''}
+            <button class="cand-select-btn" onclick="event.stopPropagation();assignSubstitute('${esc(m.nama)}','${esc(m.foto||'')}')">✓ Pilih</button>
+        </div>`;
+    }).join('');
+}
+
+function assignSubstitute(memberName, fotoData) {
+    if (!activeFindTarget) return;
+    const { key, idx, isEmptySlot } = activeFindTarget;
+    if (!assignments[key]) return;
+    const mo = allMembersDB.find(m => m.nama === memberName);
+    const foto = fotoData || mo?.foto || null;
+    if (isEmptySlot) {
+        assignments[key][idx] = { memberName, foto, status: 'present', absentReason: '', isSubstitute: false, substituteFor: null };
+        toast(`✅ ${memberName} ditambahkan`, 'ok');
+    } else {
+        const newSub = { memberName, foto, status: 'present', absentReason: '', isSubstitute: true, substituteFor: idx };
+        const exIdx = assignments[key].findIndex(s => s.isSubstitute && s.substituteFor === idx);
+        exIdx !== -1 ? assignments[key][exIdx] = newSub : assignments[key].push(newSub);
+        toast(`✅ ${memberName} ditugaskan sebagai pengganti`, 'ok');
+    }
+    markChanged();
+    activeFindTarget = null;
+    document.getElementById('subIdle').style.display   = 'block';
+    document.getElementById('subActive').style.display = 'none';
+    document.getElementById('subContext').className    = 'sub-context';
+    render();
+}
+
+function removeSubstitute(key, idx) {
+    if (!assignments[key]?.[idx]) return;
+    const name = assignments[key][idx].memberName;
+    assignments[key].splice(idx, 1);
+    markChanged(); render();
+    toast(`↩ Pengganti ${name} dihapus`, 'warn');
+}
+
+// ══════════════════════════════════════════════════════
+//  SAVE / DISCARD
+// ══════════════════════════════════════════════════════
+function markChanged() { hasUnsavedChanges = true; updateSaveBar(); }
+
+function updateSaveBar() {
+    const bar = document.getElementById('saveBar');
+    if (hasUnsavedChanges) {
+        bar.classList.add('show');
+        document.getElementById('changeCount').textContent = countChanges();
+        document.body.style.paddingBottom = '60px';
+    } else { bar.classList.remove('show'); document.body.style.paddingBottom = ''; }
+}
+
+function countChanges() {
+    let n = 0;
+    Object.entries(assignments).forEach(([k,v]) => {
+        if (JSON.stringify(v) !== JSON.stringify(savedAssignments[k] || [])) n++;
+    });
+    return n;
+}
+
+async function saveAssignments() {
+    try {
+        await idbKeyval.set(assignKey(), assignments);
+        localStorage.setItem(assignKey(), JSON.stringify(assignments));
+        localStorage.setItem('henkaten_last_update', Date.now().toString());
+        savedAssignments = JSON.parse(JSON.stringify(assignments));
+        hasUnsavedChanges = false;
+        updateSaveBar();
+        toast('💾 Penugasan berhasil disimpan!', 'ok');
+    } catch(e) { toast('Gagal menyimpan: ' + e.message, 'err'); }
+    
+    localStorage.setItem('henkaten_last_update', Date.now().toString());
+}
+
+function discardChanges() {
+    if (!confirm('Batalkan semua perubahan?')) return;
+    assignments = JSON.parse(JSON.stringify(savedAssignments));
+    hasUnsavedChanges = false; activeFindTarget = null;
+    document.getElementById('subIdle').style.display   = 'block';
+    document.getElementById('subActive').style.display = 'none';
+    render(); toast('↩ Perubahan dibatalkan', 'warn');
+}
+
+// ══════════════════════════════════════════════════════
+//  CONTEXT SWITCHERS
+// ══════════════════════════════════════════════════════
+function setShift(shift) {
+    if (hasUnsavedChanges && !confirm('Ada perubahan belum disimpan. Pindah shift sekarang?')) return;
+    currentShift = shift;
+    document.getElementById('btnShiftA').classList.toggle('active', shift === 'A');
+    document.getElementById('btnShiftB').classList.toggle('active', shift === 'B');
+    assignments = {}; hasUnsavedChanges = false; activeFindTarget = null;
+    showLoading();
+    loadAssignments().then(() => { buildDefaultAssignments(); render(); hideLoading(); });
+}
+
+async function onContextChange() {
+    if (hasUnsavedChanges && !confirm('Ada perubahan belum disimpan. Pindah factory?')) {
+        document.getElementById('factorySelect').value = currentFactory; return;
+    }
+    currentFactory = document.getElementById('factorySelect').value;
+    assignments = {}; hasUnsavedChanges = false; activeFindTarget = null;
+    showLoading();
+    await loadAssignments();
+    buildDefaultAssignments();
+    render();
+    hideLoading();
+}
+
+// ══════════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════════
+function getInitials(nama) {
+    if (!nama) return '?';
+    const p = nama.trim().split(' ');
+    return p.length >= 2 ? (p[0][0]+p[1][0]).toUpperCase() : nama.slice(0,2).toUpperCase();
+}
+function esc(str) {
+    if (!str) return '';
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function formatDate(d) {
+    const days=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+    const months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const dt = new Date(d + 'T00:00:00');
+    return `${days[dt.getDay()]}, ${dt.getDate()} ${months[dt.getMonth()]} ${dt.getFullYear()}`;
+}
+function toast(msg, type='ok') {
+    const box = document.getElementById('toastBox');
+    const el  = document.createElement('div');
+    el.className = `toast-item ${type}`;
+    el.innerHTML = `<span class="toast-msg">${msg}</span>`;
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 3700);
+}
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeOnBg(e,id) { if (e.target === document.getElementById(id)) closeModal(id); }
+function showLoading()  { document.getElementById('loadingScr').classList.remove('gone'); }
+function hideLoading()  { document.getElementById('loadingScr').classList.add('gone'); }
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal('absenModal');
+    if ((e.ctrlKey||e.metaKey) && e.key === 's') { e.preventDefault(); if (hasUnsavedChanges) saveAssignments(); }
+});
+window.addEventListener('beforeunload', e => { if (hasUnsavedChanges) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

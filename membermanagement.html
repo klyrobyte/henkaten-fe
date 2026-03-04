@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Member Management - HENKATEN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Roboto+Condensed:wght@400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/idb-keyval@6/dist/umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root {
+  --green: #2E7D32; --green-l: #729E3F; --green-p: #A4C814;
+  --orange: #ff8000; --navy: #1F3C88; --blue: #4A90E2;
+  --white: #fff; --gray: #2E2E2E; --bg: #f0f2f5;
+  --red: #e74c3c; --yellow: #f39c12; --purple: #8e44ad;
+  --radius: 14px; --shadow: 0 2px 12px rgba(0,0,0,.10);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,.18); --tr: .2s ease;
+  --header-h: 64px; --bottom-h: 64px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Roboto',sans-serif;background:var(--bg);color:var(--gray);min-height:100vh;overflow-x:hidden;padding-bottom:var(--bottom-h)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--green-l);border-radius:4px}
+
+/* HEADER */
+.app-header{position:fixed;top:0;left:0;right:0;z-index:1000;height:var(--header-h);background:var(--green);display:flex;align-items:center;padding:0 16px;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.h-back{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.15);border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.h-title{flex:1;font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;color:var(--orange);letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-badge{background:var(--orange);color:#fff;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;font-family:'Roboto Condensed',sans-serif;flex-shrink:0}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:1000;height:var(--bottom-h);background:#fff;display:flex;border-top:1px solid #eee;box-shadow:0 -2px 16px rgba(0,0,0,.08)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:none;background:transparent;color:#aaa;font-size:10px;font-family:'Roboto Condensed',sans-serif;font-weight:600;cursor:pointer;gap:3px;text-transform:uppercase;position:relative;transition:color var(--tr)}
+.nav-btn .ni{font-size:20px;line-height:1}
+.nav-btn.active{color:var(--green)}
+.nav-btn.active::after{content:'';position:absolute;top:0;left:20%;right:20%;height:3px;background:var(--green);border-radius:0 0 3px 3px}
+.nav-badge{position:absolute;top:6px;right:calc(50% - 18px);background:var(--red);color:#fff;font-size:9px;min-width:16px;height:16px;border-radius:8px;display:none;align-items:center;justify-content:center;padding:0 4px;font-weight:700}
+.nav-badge.show{display:flex}
+
+/* MAIN */
+.main{padding-top:calc(var(--header-h) + 12px)}
+.page{display:none;padding:0 12px 16px}
+.page.active{display:block}
+
+/* CARDS */
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.card h3{font-family:'Roboto Condensed',sans-serif;font-size:15px;font-weight:700;color:var(--green);margin:0 0 14px;display:flex;align-items:center;gap:8px}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px}
+.filter-bar::-webkit-scrollbar{height:0}
+.filter-chip{padding:8px 16px;border-radius:20px;border:1.5px solid #ddd;background:#fff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:'Roboto Condensed',sans-serif;transition:all var(--tr);color:#888;flex-shrink:0}
+.filter-chip.active{background:var(--green);border-color:var(--green);color:#fff}
+.filter-chip.orange.active{background:var(--orange);border-color:var(--orange)}
+.filter-chip.navy.active{background:var(--navy);border-color:var(--navy)}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat-card{background:#fff;border-radius:10px;padding:12px 8px;text-align:center;box-shadow:var(--shadow)}
+.stat-card .sv{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:700;color:var(--navy)}
+.stat-card .sl{font-size:9px;color:#888;text-transform:uppercase;font-weight:700;margin-top:2px;font-family:'Roboto Condensed',sans-serif}
+
+/* MEMBER GRID */
+.member-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:480px){.member-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:700px){.member-grid{grid-template-columns:repeat(4,1fr)}}
+
+.member-card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;text-align:center;cursor:pointer;transition:all var(--tr);position:relative;border:2px solid transparent}
+.member-card:active{transform:scale(.97)}
+.member-card.absent-today{border-color:var(--red);background:rgba(231,76,60,.04)}
+.member-card .mc-photo{width:64px;height:64px;border-radius:50%;overflow:hidden;margin:0 auto 8px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:26px;color:#ddd;border:2px solid var(--green-p);flex-shrink:0}
+.member-card .mc-photo img{width:100%;height:100%;object-fit:cover}
+.member-card .mc-name{font-size:12px;font-weight:700;color:var(--gray);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.member-card .mc-role{font-size:10px;color:#888;font-family:'Roboto Condensed',sans-serif;margin-bottom:4px}
+.member-card .mc-badge{display:inline-block;padding:2px 8px;border-radius:8px;font-size:9px;font-weight:700;font-family:'Roboto Condensed',sans-serif}
+.mc-badge.op{background:rgba(46,125,50,.12);color:var(--green)}
+.mc-badge.spv{background:rgba(31,60,136,.12);color:var(--navy)}
+.mc-badge.tl{background:rgba(255,128,0,.12);color:var(--orange)}
+.mc-badge.gl{background:rgba(142,68,173,.12);color:var(--purple)}
+.mc-badge.ky{background:rgba(243,156,18,.12);color:var(--yellow)}
+.absent-badge{position:absolute;top:6px;right:6px;background:var(--red);color:#fff;font-size:9px;padding:2px 6px;border-radius:6px;font-weight:700;font-family:'Roboto Condensed',sans-serif}
+
+/* FORM */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.form-row.single{grid-template-columns:1fr}
+.field-group{display:flex;flex-direction:column;gap:4px}
+.field-group label{font-size:11px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.4px}
+.field-group input,.field-group select,.field-group textarea{padding:11px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:14px;font-family:'Roboto',sans-serif;color:var(--gray);background:#fafafa;transition:border-color var(--tr);-webkit-appearance:none}
+.field-group input:focus,.field-group select:focus{outline:none;border-color:var(--green-l);background:#fff}
+
+/* BUTTONS */
+.btn{padding:12px 20px;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Roboto Condensed',sans-serif;letter-spacing:.5px;transition:all var(--tr);display:inline-flex;align-items:center;gap:6px}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--green-l),var(--green));color:#fff;width:100%}
+.btn-secondary{background:transparent;border:2px solid var(--green);color:var(--green)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-orange{background:var(--orange);color:#fff}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-sm{padding:7px 14px;font-size:11px;border-radius:8px}
+
+/* IMPORT BOX */
+.import-box{border:2.5px dashed var(--green-l);border-radius:var(--radius);padding:24px;text-align:center;cursor:pointer;transition:all var(--tr);background:rgba(114,158,63,.04)}
+.import-box:hover,.import-box.drag{border-color:var(--green);background:rgba(114,158,63,.1)}
+.import-box .ib-icon{font-size:40px;margin-bottom:10px}
+.import-box .ib-title{font-size:15px;font-weight:700;color:var(--green);margin-bottom:4px}
+.import-box .ib-sub{font-size:12px;color:#888}
+.import-preview{background:#f8f9fa;border-radius:10px;padding:14px;margin-top:14px;max-height:300px;overflow-y:auto}
+.import-preview table{width:100%;border-collapse:collapse;font-size:11px}
+.import-preview th{background:var(--green);color:#fff;padding:8px;text-align:left;position:sticky;top:0;font-family:'Roboto Condensed',sans-serif}
+.import-preview td{padding:6px 8px;border-bottom:1px solid #eee}
+.import-preview tr:nth-child(even){background:rgba(0,0,0,.02)}
+
+/* ABSEN PAGE */
+.absen-summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.absen-stat{background:#fff;border-radius:10px;padding:12px;text-align:center;box-shadow:var(--shadow)}
+.absen-stat .as-val{font-family:'Orbitron',sans-serif;font-size:22px;font-weight:700}
+.absen-stat .as-lbl{font-size:9px;color:#888;text-transform:uppercase;font-weight:700;margin-top:2px;font-family:'Roboto Condensed',sans-serif}
+.absen-member-list{display:flex;flex-direction:column;gap:8px}
+.absen-member-row{background:#fff;border-radius:10px;padding:12px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;transition:all var(--tr)}
+.absen-member-row .amr-photo{width:44px;height:44px;border-radius:50%;overflow:hidden;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.absen-member-row .amr-photo img{width:100%;height:100%;object-fit:cover}
+.absen-member-row .amr-info{flex:1;min-width:0}
+.absen-member-row .amr-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.absen-member-row .amr-role{font-size:11px;color:#888}
+.absen-toggle{display:flex;gap:4px;flex-shrink:0}
+.absen-btn{padding:6px 12px;border-radius:8px;border:none;font-size:11px;font-weight:700;cursor:pointer;font-family:'Roboto Condensed',sans-serif;transition:all var(--tr)}
+.absen-btn.hadir{background:rgba(46,125,50,.1);color:var(--green)}
+.absen-btn.hadir.active{background:var(--green);color:#fff}
+.absen-btn.absen{background:rgba(231,76,60,.1);color:var(--red)}
+.absen-btn.absen.active{background:var(--red);color:#fff}
+.reason-sel{padding:5px 8px;border-radius:6px;border:1.5px solid #ddd;font-size:11px;margin-left:6px;display:none;background:#fff;font-family:'Roboto',sans-serif}
+.reason-sel.show{display:inline-block}
+
+/* REPORT PAGE */
+.report-date-nav{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:var(--radius);padding:12px 16px;box-shadow:var(--shadow);margin-bottom:14px}
+.rdn-date{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:var(--navy)}
+.rdn-btn{width:36px;height:36px;border-radius:8px;background:#f0f0f0;border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.report-card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:10px;overflow:hidden}
+.report-card-header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.report-card-header .rch-title{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;letter-spacing:.8px}
+.report-card-body{padding:12px 16px}
+.report-bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.rbar-item{text-align:center}
+.rbar-val{font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700}
+.rbar-lbl{font-size:9px;color:#888;text-transform:uppercase;font-family:'Roboto Condensed',sans-serif}
+.attendance-pct-bar{height:8px;background:#eee;border-radius:4px;overflow:hidden;margin-bottom:8px}
+.apb-fill{height:100%;border-radius:4px;background:var(--green-l);transition:width .5s ease}
+.absent-detail{font-size:11px;color:#888;display:flex;flex-wrap:wrap;gap:8px}
+.absent-detail-item{display:flex;align-items:center;gap:4px}
+.adr-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal-sheet{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;animation:sheetUp .3s ease}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:40px;height:4px;background:#ddd;border-radius:2px;margin:12px auto 0}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 12px;border-bottom:1px solid #f0f0f0}
+.modal-header h3{font-family:'Roboto Condensed',sans-serif;font-size:17px;font-weight:700;color:var(--gray);margin:0}
+.modal-close{width:32px;height:32px;border-radius:50%;background:#f0f0f0;border:none;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.modal-body{padding:16px 20px 24px}
+
+/* MEMBER DETAIL */
+.member-detail-hero{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.member-detail-photo{width:80px;height:80px;border-radius:50%;overflow:hidden;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:32px;color:#ddd;border:3px solid var(--green-l);cursor:pointer;flex-shrink:0}
+.member-detail-photo img{width:100%;height:100%;object-fit:cover}
+.member-detail-info h4{margin:0 0 4px;font-size:18px;font-weight:700}
+.history-list{display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto}
+.history-item{display:flex;align-items:center;gap:10px;padding:8px;background:#fafafa;border-radius:8px}
+.hi-date{font-size:11px;color:#888;min-width:70px;font-family:'Roboto Condensed',sans-serif}
+.hi-badge{padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;font-family:'Roboto Condensed',sans-serif}
+.hi-hadir{background:rgba(46,125,50,.1);color:var(--green)}
+.hi-cuti{background:rgba(31,60,136,.12);color:var(--navy)}
+.hi-sakit{background:rgba(243,156,18,.12);color:var(--yellow)}
+.hi-ijin{background:rgba(231,76,60,.12);color:var(--red)}
+.hi-reason{font-size:11px;color:#888;flex:1}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(var(--bottom-h)+16px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--gray);color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:500;white-space:nowrap;z-index:9000;opacity:0;transition:all var(--tr);pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+.toast.info{background:var(--navy)}
+
+/* LOADING */
+.loading{position:fixed;inset:0;z-index:8000;background:rgba(255,255,255,.85);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.loading.show{display:flex}
+.spinner{width:40px;height:40px;border:4px solid #f0f0f0;border-top-color:var(--green-l);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:14px;color:var(--green);font-weight:600}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:40px 20px;color:#bbb}
+.empty-state .ei{font-size:48px;margin-bottom:10px}
+.empty-state .et{font-size:14px}
+
+/* SECTION TITLE */
+.section-title{font-family:'Roboto Condensed',sans-serif;font-size:12px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.section-title::after{content:'';flex:1;height:1px;background:#e0e0e0}
+
+.chip{display:inline-block;padding:3px 10px;border-radius:10px;font-size:10px;font-weight:700;font-family:'Roboto Condensed',sans-serif}
+.chip-green{background:rgba(46,125,50,.12);color:var(--green)}
+.chip-red{background:rgba(231,76,60,.12);color:var(--red)}
+.chip-orange{background:rgba(255,128,0,.12);color:var(--orange)}
+
+.photo-upload-area{width:80px;height:80px;border-radius:50%;border:2.5px dashed var(--green-l);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;margin:0 auto 12px;background:#f8f8f8;font-size:28px;color:#ddd;transition:all var(--tr)}
+.photo-upload-area:hover{border-color:var(--green);background:rgba(114,158,63,.08)}
+.photo-upload-area img{width:100%;height:100%;object-fit:cover}
+
+.save-bar{position:sticky;bottom:calc(var(--bottom-h)+8px);z-index:100;padding:8px 0}
+.save-btn-big{width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--green-l),var(--green));color:#fff;font-size:16px;font-weight:700;cursor:pointer;font-family:'Roboto Condensed',sans-serif;letter-spacing:1px;box-shadow:0 4px 16px rgba(46,125,50,.4);transition:all var(--tr)}
+.save-btn-big:active{transform:scale(.98)}
+
+/* SEARCH */
+.search-bar{position:relative;margin-bottom:12px}
+.search-bar input{width:100%;padding:11px 16px 11px 40px;border:1.5px solid #e0e0e0;border-radius:10px;font-size:14px;font-family:'Roboto',sans-serif;background:#fff;transition:border-color var(--tr)}
+.search-bar input:focus{outline:none;border-color:var(--green-l)}
+.search-bar .si{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;color:#aaa}
+</style>
+</head>
+<body>
+
+<div class="loading" id="loadingEl"><div class="spinner"></div><div class="loading-text" id="loadingText">Loading...</div></div>
+<div class="toast" id="toastEl"></div>
+
+<!-- HEADER -->
+<div class="app-header">
+  <button class="h-back" onclick="window.location.href='henkatenadmin.html'">←</button>
+  <div class="h-title">MEMBER MANAGEMENT</div>
+  <div class="h-badge" id="hBadge">F2</div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-members" onclick="goPage('members')"><span class="ni">👥</span>Member</button>
+  <button class="nav-btn" id="nav-absen" onclick="goPage('absen')"><span class="ni">✅</span>Absen Hari Ini<span class="nav-badge" id="absenBadge">0</span></button>
+  <button class="nav-btn" id="nav-report" onclick="goPage('report')"><span class="ni">📊</span>Rekap</button>
+  <button class="nav-btn" id="nav-import" onclick="goPage('import')"><span class="ni">📥</span>Import</button>
+</nav>
+
+<div class="main">
+
+<!-- ===== PAGE: MEMBERS ===== -->
+<div class="page active" id="page-members">
+  <div class="filter-bar">
+    <div class="filter-chip active" id="fc-all" onclick="filterFactory('all')">Semua</div>
+    <div class="filter-chip orange" id="fc-f2" onclick="filterFactory('Factory 2')">Factory 2</div>
+    <div class="filter-chip navy" id="fc-f34" onclick="filterFactory('Factory 3 & 4')">Factory 3&4</div>
+    <div class="filter-chip" id="fc-sa" onclick="filterShift('A')">Shift A</div>
+    <div class="filter-chip" id="fc-sb" onclick="filterShift('B')">Shift B</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="sv" id="statTotal">0</div><div class="sl">Total</div></div>
+    <div class="stat-card"><div class="sv" id="statF2">0</div><div class="sl">Factory 2</div></div>
+    <div class="stat-card"><div class="sv" id="statF34">0</div><div class="sl">F 3&4</div></div>
+    <div class="stat-card"><div class="sv" id="statToday" style="color:var(--red)">0</div><div class="sl">Absen Hr Ini</div></div>
+  </div>
+
+  <div class="search-bar">
+    <span class="si">🔍</span>
+    <input type="text" id="searchInput" placeholder="Cari nama member..." oninput="renderMembers()">
+  </div>
+
+  <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+    <button class="btn btn-sm btn-orange" onclick="openAddMember()">➕ Tambah Member</button>
+  </div>
+
+  <div class="member-grid" id="memberGrid">
+    <div class="empty-state" style="grid-column:1/-1"><div class="ei">👥</div><div class="et">Belum ada data member.<br>Import dari Excel atau tambah manual.</div></div>
+  </div>
+</div>
+
+<!-- ===== PAGE: ABSEN ===== -->
+<div class="page" id="page-absen">
+  <div class="card" style="padding:12px 16px">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <div class="field-group" style="flex:1;min-width:120px">
+        <label>Tanggal</label>
+        <input type="date" id="absenDate" onchange="loadAbsenPage()">
+      </div>
+      <div class="field-group" style="flex:1;min-width:100px">
+        <label>Factory</label>
+        <select id="absenFactory" onchange="loadAbsenPage()">
+          <option value="Factory 2">Factory 2</option>
+          <option value="Factory 3 & 4">Factory 3 &amp; 4</option>
+        </select>
+      </div>
+      <div class="field-group" style="flex:1;min-width:90px">
+        <label>Shift</label>
+        <select id="absenShift" onchange="loadAbsenPage()">
+          <option value="A">Shift A</option>
+          <option value="B">Shift B</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="absen-summary-grid">
+    <div class="absen-stat"><div class="as-val" id="asTotal" style="color:var(--navy)">0</div><div class="as-lbl">Total</div></div>
+    <div class="absen-stat"><div class="as-val" id="asHadir" style="color:var(--green)">0</div><div class="as-lbl">Hadir</div></div>
+    <div class="absen-stat"><div class="as-val" id="asAbsen" style="color:var(--red)">0</div><div class="as-lbl">Tidak Hadir</div></div>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+    <button class="btn btn-sm btn-primary" onclick="saveAbsenData()" style="flex:1">💾 Simpan Absen</button>
+    <button class="btn btn-sm btn-navy" onclick="broadcastAbsen()">📡 Sync ke Board</button>
+  </div>
+
+  <div class="absen-member-list" id="absenList">
+    <div class="empty-state"><div class="ei">👥</div><div class="et">Pilih factory dan shift</div></div>
+  </div>
+</div>
+
+<!-- ===== PAGE: REPORT ===== -->
+<div class="page" id="page-report">
+  <div class="report-date-nav">
+    <button class="rdn-btn" onclick="changeReportDate(-1)">←</button>
+    <div class="rdn-date" id="reportDateLabel">Loading...</div>
+    <button class="rdn-btn" onclick="changeReportDate(1)">→</button>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-bottom:14px">
+    <button class="btn btn-sm btn-primary" onclick="generateReport()" style="flex:1">🔄 Refresh</button>
+    <button class="btn btn-sm btn-navy" onclick="exportReport()">📤 Export Excel</button>
+  </div>
+
+  <div id="reportContent">
+    <div class="empty-state"><div class="ei">📊</div><div class="et">Klik Refresh untuk muat laporan</div></div>
+  </div>
+</div>
+
+<!-- ===== PAGE: IMPORT ===== -->
+<div class="page" id="page-import">
+  <div class="card">
+    <h3>📥 Import dari Excel</h3>
+    <div style="background:#fff8e1;border-radius:10px;padding:12px;margin-bottom:14px;font-size:12px;color:#795548;border:1px solid #ffe0b2">
+      <strong>Format Excel yang dibutuhkan:</strong><br>
+      Kolom: <code>Nama | Factory | Shift | Jabatan | NIK (opsional) | Foto (opsional)</code><br><br>
+      <strong>Nilai yang valid:</strong><br>
+      • Factory: <code>Factory 2</code> atau <code>Factory 3 & 4</code><br>
+      • Shift: <code>A</code> atau <code>B</code><br>
+      • Jabatan: <code>Operator</code>, <code>SPV</code>, <code>TL</code>, <code>GL</code>, <code>KY</code>
+    </div>
+
+    <div class="import-box" id="importBox" onclick="document.getElementById('excelInput').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+      <div class="ib-icon">📊</div>
+      <div class="ib-title">Tap atau Drag &amp; Drop File Excel</div>
+      <div class="ib-sub">.xlsx, .xls, atau .csv</div>
+    </div>
+    <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleExcelImport(this)">
+
+    <div id="importPreviewArea" style="display:none">
+      <div class="import-preview" id="importPreview"></div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn btn-primary" onclick="confirmImport()" style="flex:1">✅ Import <span id="importCount">0</span> Member</button>
+        <button class="btn btn-secondary btn-sm" onclick="clearImport()">❌ Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📋 Download Template Excel</h3>
+    <p style="font-size:13px;color:#888;margin:0 0 12px">Download template Excel yang sudah sesuai format, lalu isi data member kamu.</p>
+    <button class="btn btn-orange" onclick="downloadTemplate()">⬇️ Download Template</button>
+  </div>
+
+  <div class="card">
+    <h3>🗑️ Kelola Data</h3>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f0">
+        <div><div style="font-size:14px;font-weight:500">Export Data Member</div><div style="font-size:11px;color:#888">Simpan semua member ke Excel</div></div>
+        <button class="btn btn-sm btn-navy" onclick="exportMembers()">Export</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0">
+        <div><div style="font-size:14px;font-weight:500;color:var(--red)">Hapus Semua Member</div><div style="font-size:11px;color:#888">Hati-hati! Tidak bisa dibatalkan</div></div>
+        <button class="btn btn-sm btn-danger" onclick="clearAllMembers()">Hapus</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- MEMBER DETAIL SHEET -->
+<div class="modal-overlay" id="memberSheet">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3 id="memberSheetTitle">Detail Member</h3>
+      <button class="modal-close" onclick="closeSheet('memberSheet')">✕</button>
+    </div>
+    <div class="modal-body" id="memberSheetBody"></div>
+  </div>
+</div>
+
+<!-- ADD/EDIT MEMBER SHEET -->
+<div class="modal-overlay" id="editSheet">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3 id="editSheetTitle">Tambah Member</h3>
+      <button class="modal-close" onclick="closeSheet('editSheet')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="text-align:center;margin-bottom:16px">
+        <div class="photo-upload-area" id="editPhotoPreview" onclick="document.getElementById('editPhotoInput').click()">📷</div>
+        <input type="file" id="editPhotoInput" accept="image/*" style="display:none" onchange="handleEditPhoto(this)">
+        <div style="font-size:11px;color:#aaa">Tap untuk upload foto</div>
+      </div>
+      <div class="form-row">
+        <div class="field-group">
+          <label>Nama Lengkap *</label>
+          <input type="text" id="editName" placeholder="Nama member">
+        </div>
+        <div class="field-group">
+          <label>NIK / ID</label>
+          <input type="text" id="editNIK" placeholder="Opsional">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field-group">
+          <label>Jabatan *</label>
+          <select id="editRole">
+            <option value="Operator">Operator</option>
+            <option value="SPV">SPV</option>
+            <option value="TL">TL</option>
+            <option value="GL">GL</option>
+            <option value="KY">KY</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Factory *</label>
+          <select id="editFactory">
+            <option value="Factory 2">Factory 2</option>
+            <option value="Factory 3 & 4">Factory 3 &amp; 4</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field-group">
+          <label>Shift *</label>
+          <select id="editShift">
+            <option value="A">Shift A</option>
+            <option value="B">Shift B</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Status</label>
+          <select id="editStatus">
+            <option value="active">Aktif</option>
+            <option value="inactive">Tidak Aktif</option>
+          </select>
+        </div>
+      </div>
+      <input type="hidden" id="editMemberId">
+      <div class="save-bar">
+        <button class="save-btn-big" onclick="saveMember()">💾 Simpan Member</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========================
+// STATE
+// ========================
+let members = [];
+let filterFact = 'all';
+let filterShiftVal = 'all';
+let pendingImport = [];
+let currentReportDate = new Date().toISOString().split('T')[0];
+let editPhotoData = null;
+
+const STORAGE_KEY = 'henkaten_members_v2';
+const ABSEN_KEY_PREFIX = 'henkaten_absen_v2';
+
+// ========================
+// UTILS
+// ========================
+function showToast(msg, type='info') {
+  const t = document.getElementById('toastEl');
+  t.textContent = msg; t.className = `toast ${type} show`;
+  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), 2800);
+}
+function showLoading(msg='Loading...') { document.getElementById('loadingEl').classList.add('show'); document.getElementById('loadingText').textContent = msg; }
+function hideLoading() { document.getElementById('loadingEl').classList.remove('show'); }
+function openSheet(id) { document.getElementById(id).classList.add('show'); }
+function closeSheet(id) { document.getElementById(id).classList.remove('show'); }
+function genId() { return 'M' + Date.now() + Math.random().toString(36).slice(2,6); }
+function getAbsenKey(date, factory, shift) { return `${ABSEN_KEY_PREFIX}_${date}_${factory}_${shift}`; }
+function formatDate(d) { if(!d) return '-'; const dt = new Date(d + 'T00:00:00'); return dt.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'}); }
+function getRoleBadgeClass(role) {
+  switch((role||'').toLowerCase()) {
+    case 'operator': return 'op'; case 'spv': return 'spv'; case 'tl': return 'tl';
+    case 'gl': return 'gl'; case 'ky': return 'ky'; default: return 'op';
+  }
+}
+
+// ========================
+// DATA PERSISTENCE
+// ========================
+async function saveMembers() {
+  try { await idbKeyval.set(STORAGE_KEY, members); localStorage.setItem(STORAGE_KEY, JSON.stringify(members)); } catch(e) { localStorage.setItem(STORAGE_KEY, JSON.stringify(members)); }
+}
+async function loadMembers() {
+  try {
+    let data = await idbKeyval.get(STORAGE_KEY);
+    if(!data) { const ls = localStorage.getItem(STORAGE_KEY); if(ls) data = JSON.parse(ls); }
+    members = data || [];
+  } catch(e) { try { const ls = localStorage.getItem(STORAGE_KEY); members = ls ? JSON.parse(ls) : []; } catch(e2) { members = []; } }
+}
+async function getAbsenData(date, factory, shift) {
+  const key = getAbsenKey(date, factory, shift);
+  try { const d = await idbKeyval.get(key); return d || {}; } catch(e) { try { return JSON.parse(localStorage.getItem(key)||'{}'); } catch(e2) { return {}; } }
+}
+async function saveAbsenDataDB(date, factory, shift, data) {
+  const key = getAbsenKey(date, factory, shift);
+  try { await idbKeyval.set(key, data); localStorage.setItem(key, JSON.stringify(data)); } catch(e) { localStorage.setItem(key, JSON.stringify(data)); }
+}
+
+// ========================
+// NAVIGATION
+// ========================
+function goPage(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+page)?.classList.add('active');
+  document.getElementById('nav-'+page)?.classList.add('active');
+  if(page==='absen') loadAbsenPage();
+  if(page==='report') { renderReportDateLabel(); generateReport(); }
+  if(page==='members') { renderMembers(); updateStats(); }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ========================
+// FILTER
+// ========================
+function filterFactory(f) {
+  filterFact = f; filterShiftVal = 'all';
+  document.querySelectorAll('.filter-chip[id^="fc-"]').forEach(c=>c.classList.remove('active'));
+  document.getElementById('fc-'+{all:'all','Factory 2':'f2','Factory 3 & 4':'f34'}[f]||'fc-all').classList.add('active');
+  document.getElementById('fc-sa').classList.remove('active');
+  document.getElementById('fc-sb').classList.remove('active');
+  renderMembers();
+}
+function filterShift(s) {
+  filterShiftVal = filterShiftVal===s?'all':s;
+  document.getElementById('fc-sa').classList.toggle('active', filterShiftVal==='A');
+  document.getElementById('fc-sb').classList.toggle('active', filterShiftVal==='B');
+  renderMembers();
+}
+
+// ========================
+// RENDER MEMBERS
+// ========================
+async function renderMembers() {
+  const query = document.getElementById('searchInput').value.toLowerCase();
+  let filtered = members.filter(m => {
+    if(filterFact !== 'all' && m.factory !== filterFact) return false;
+    if(filterShiftVal !== 'all' && m.shift !== filterShiftVal) return false;
+    if(query && !m.name.toLowerCase().includes(query)) return false;
+    return true;
+  });
+  const today = new Date().toISOString().split('T')[0];
+  const grid = document.getElementById('memberGrid');
+  if(!filtered.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="ei">👥</div><div class="et">Tidak ada member ditemukan</div></div>';
+    return;
+  }
+  // Load today's absen for all factory+shift combos
+  const absenCache = {};
+  const combos = [...new Set(filtered.map(m=>m.factory+'|||'+m.shift))];
+  for(const combo of combos) {
+    const [f,s] = combo.split('|||');
+    absenCache[combo] = await getAbsenData(today, f, s);
+  }
+  grid.innerHTML = '';
+  filtered.forEach(m => {
+    const absenToday = absenCache[m.factory+'|||'+m.shift]?.[m.id];
+    const isAbsent = absenToday && absenToday.status !== 'hadir';
+    const card = document.createElement('div');
+    card.className = 'member-card' + (isAbsent?' absent-today':'');
+    card.onclick = ()=> openMemberDetail(m.id);
+    card.innerHTML = `
+      ${isAbsent ? `<span class="absent-badge">${absenToday.reason||'Absen'}</span>` : ''}
+      <div class="mc-photo">${m.photo ? `<img src="${m.photo}">` : '👤'}</div>
+      <div class="mc-name">${m.name}</div>
+      <div class="mc-role">${m.factory} | Shift ${m.shift}</div>
+      <span class="mc-badge ${getRoleBadgeClass(m.role)}">${m.role||'Operator'}</span>`;
+    grid.appendChild(card);
+  });
+}
+
+async function updateStats() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('statTotal').textContent = members.length;
+  document.getElementById('statF2').textContent = members.filter(m=>m.factory==='Factory 2').length;
+  document.getElementById('statF34').textContent = members.filter(m=>m.factory==='Factory 3 & 4').length;
+  // Count absent today
+  let absentCount = 0;
+  const combos = [...new Set(members.map(m=>m.factory+'|||'+m.shift))];
+  for(const combo of combos) {
+    const [f,s] = combo.split('|||');
+    const absen = await getAbsenData(today, f, s);
+    absentCount += Object.values(absen).filter(v=>v.status!=='hadir').length;
+  }
+  document.getElementById('statToday').textContent = absentCount;
+  const badge = document.getElementById('absenBadge');
+  badge.textContent = absentCount; badge.classList.toggle('show', absentCount>0);
+}
+
+// ========================
+// MEMBER DETAIL
+// ========================
+async function openMemberDetail(id) {
+  const m = members.find(x=>x.id===id); if(!m) return;
+  const body = document.getElementById('memberSheetBody');
+  document.getElementById('memberSheetTitle').textContent = m.name;
+  // Load absen history
+  const allAbsenKeys = Object.keys(localStorage).filter(k=>k.startsWith(ABSEN_KEY_PREFIX));
+  const history = [];
+  for(const key of allAbsenKeys) {
+    try {
+      const data = JSON.parse(localStorage.getItem(key)||'{}');
+      if(data[id]) {
+        const parts = key.replace(ABSEN_KEY_PREFIX+'_','').split('_');
+        history.push({date:parts[0], factory:parts[1], shift:parts[parts.length-1], ...data[id]});
+      }
+    } catch(e){}
+  }
+  history.sort((a,b)=>b.date.localeCompare(a.date));
+  const histHTML = history.length ? history.slice(0,10).map(h=>`
+    <div class="history-item">
+      <span class="hi-date">${formatDate(h.date)}</span>
+      <span class="hi-badge hi-${(h.status||'hadir').toLowerCase()}">${h.status||'Hadir'}</span>
+      <span class="hi-reason">${h.reason||''}</span>
+    </div>`).join('') : '<div style="text-align:center;padding:16px;color:#bbb;font-size:12px">Belum ada riwayat absen</div>';
+  body.innerHTML = `
+    <div class="member-detail-hero">
+      <div class="member-detail-photo" onclick="editMember('${id}')">${m.photo?`<img src="${m.photo}">`:'👤'}</div>
+      <div class="member-detail-info">
+        <h4>${m.name}</h4>
+        <div style="font-size:12px;color:#888;margin-bottom:6px">${m.factory} | Shift ${m.shift}</div>
+        <span class="mc-badge ${getRoleBadgeClass(m.role)}">${m.role||'Operator'}</span>
+        ${m.nik?`<span style="font-size:11px;color:#aaa;margin-left:8px">NIK: ${m.nik}</span>`:''}
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <button class="btn btn-sm btn-orange" style="flex:1" onclick="editMember('${id}');closeSheet('memberSheet')">✏️ Edit</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteMember('${id}')">🗑️</button>
+    </div>
+    <div class="section-title">Riwayat Absen (10 Terakhir)</div>
+    <div class="history-list">${histHTML}</div>`;
+  openSheet('memberSheet');
+}
+
+// ========================
+// ADD / EDIT MEMBER
+// ========================
+function openAddMember() {
+  editPhotoData = null;
+  document.getElementById('editSheetTitle').textContent = 'Tambah Member';
+  document.getElementById('editName').value = '';
+  document.getElementById('editNIK').value = '';
+  document.getElementById('editRole').value = 'Operator';
+  document.getElementById('editFactory').value = 'Factory 2';
+  document.getElementById('editShift').value = 'A';
+  document.getElementById('editStatus').value = 'active';
+  document.getElementById('editMemberId').value = '';
+  document.getElementById('editPhotoPreview').innerHTML = '📷';
+  openSheet('editSheet');
+}
+function editMember(id) {
+  const m = members.find(x=>x.id===id); if(!m) return;
+  editPhotoData = m.photo || null;
+  document.getElementById('editSheetTitle').textContent = 'Edit Member';
+  document.getElementById('editName').value = m.name||'';
+  document.getElementById('editNIK').value = m.nik||'';
+  document.getElementById('editRole').value = m.role||'Operator';
+  document.getElementById('editFactory').value = m.factory||'Factory 2';
+  document.getElementById('editShift').value = m.shift||'A';
+  document.getElementById('editStatus').value = m.status||'active';
+  document.getElementById('editMemberId').value = id;
+  const pp = document.getElementById('editPhotoPreview');
+  pp.innerHTML = m.photo ? `<img src="${m.photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">` : '📷';
+  openSheet('editSheet');
+}
+function handleEditPhoto(input) {
+  const f = input.files[0]; if(!f) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    editPhotoData = e.target.result;
+    const pp = document.getElementById('editPhotoPreview');
+    pp.innerHTML = `<img src="${editPhotoData}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+  };
+  reader.readAsDataURL(f);
+  input.value = '';
+}
+async function saveMember() {
+  const name = document.getElementById('editName').value.trim();
+  if(!name) { showToast('Nama tidak boleh kosong!','error'); return; }
+  const id = document.getElementById('editMemberId').value;
+  const memberObj = {
+    id: id || genId(), name,
+    nik: document.getElementById('editNIK').value.trim(),
+    role: document.getElementById('editRole').value,
+    factory: document.getElementById('editFactory').value,
+    shift: document.getElementById('editShift').value,
+    status: document.getElementById('editStatus').value,
+    photo: editPhotoData || null,
+    createdAt: id ? (members.find(m=>m.id===id)?.createdAt || new Date().toISOString()) : new Date().toISOString()
+  };
+  if(id) { const idx = members.findIndex(m=>m.id===id); if(idx>-1) members[idx]=memberObj; }
+  else members.push(memberObj);
+  await saveMembers();
+  closeSheet('editSheet');
+  renderMembers(); updateStats();
+  showToast(id?'Member diperbarui!':'Member ditambah!','success');
+  localStorage.setItem('henkaten_last_update', Date.now().toString());
+}
+async function deleteMember(id) {
+  if(!confirm('Hapus member ini?')) return;
+  members = members.filter(m=>m.id!==id);
+  await saveMembers();
+  closeSheet('memberSheet');
+  renderMembers(); updateStats();
+  showToast('Member dihapus','info');
+}
+
+// ========================
+// ABSEN PAGE
+// ========================
+async function loadAbsenPage() {
+  const date = document.getElementById('absenDate').value;
+  const factory = document.getElementById('absenFactory').value;
+  const shift = document.getElementById('absenShift').value;
+  const filtered = members.filter(m => m.factory===factory && m.shift===shift && m.status!=='inactive');
+  const absenData = await getAbsenData(date, factory, shift);
+  const container = document.getElementById('absenList');
+  document.getElementById('asTotal').textContent = filtered.length;
+  if(!filtered.length) {
+    container.innerHTML = '<div class="empty-state"><div class="ei">👥</div><div class="et">Tidak ada member untuk factory/shift ini.<br>Import atau tambah member terlebih dahulu.</div></div>';
+    document.getElementById('asHadir').textContent = 0;
+    document.getElementById('asAbsen').textContent = 0;
+    return;
+  }
+  let hadirCount = 0, absenCount = 0;
+  container.innerHTML = '';
+  filtered.forEach(m => {
+    const rec = absenData[m.id] || {status:'hadir', reason:''};
+    if(rec.status==='hadir') hadirCount++; else absenCount++;
+    const row = document.createElement('div');
+    row.className = 'absen-member-row';
+    row.id = 'arow-'+m.id;
+    row.innerHTML = `
+      <div class="amr-photo">${m.photo?`<img src="${m.photo}">`:'👤'}</div>
+      <div class="amr-info">
+        <div class="amr-name">${m.name}</div>
+        <div class="amr-role">${m.role||'Operator'}</div>
+      </div>
+      <div class="absen-toggle">
+        <button class="absen-btn hadir ${rec.status==='hadir'?'active':''}" onclick="setAbsen('${m.id}','hadir','')">✓ Hadir</button>
+        <button class="absen-btn absen ${rec.status!=='hadir'?'active':''}" onclick="toggleAbsenReason('${m.id}')">✗ Absen</button>
+        <select class="reason-sel ${rec.status!=='hadir'?'show':''}" id="reason-${m.id}" onchange="setAbsen('${m.id}','absen',this.value)">
+          <option value="Cuti" ${rec.reason==='Cuti'?'selected':''}>Cuti</option>
+          <option value="Sakit" ${rec.reason==='Sakit'?'selected':''}>Sakit</option>
+          <option value="Ijin" ${rec.reason==='Ijin'?'selected':''}>Ijin</option>
+          <option value="Mangkir" ${rec.reason==='Mangkir'?'selected':''}>Mangkir</option>
+          <option value="Tugas" ${rec.reason==='Tugas'?'selected':''}>Tugas</option>
+        </select>
+      </div>`;
+    container.appendChild(row);
+  });
+  document.getElementById('asHadir').textContent = hadirCount;
+  document.getElementById('asAbsen').textContent = absenCount;
+}
+
+let absenState = {}; // in-memory state sebelum save
+
+function toggleAbsenReason(memberId) {
+  const btn = document.querySelector(`#arow-${memberId} .absen-btn.absen`);
+  const hadirBtn = document.querySelector(`#arow-${memberId} .absen-btn.hadir`);
+  const sel = document.getElementById('reason-'+memberId);
+  if(btn.classList.contains('active')) {
+    setAbsen(memberId, 'hadir', '');
+  } else {
+    btn.classList.add('active'); hadirBtn.classList.remove('active');
+    sel.classList.add('show');
+    setAbsen(memberId, 'absen', sel.value);
+  }
+}
+
+function setAbsen(memberId, status, reason) {
+  const btn = document.querySelector(`#arow-${memberId} .absen-btn.absen`);
+  const hadirBtn = document.querySelector(`#arow-${memberId} .absen-btn.hadir`);
+  const sel = document.getElementById('reason-'+memberId);
+  if(status==='hadir') {
+    btn.classList.remove('active'); hadirBtn.classList.add('active');
+    if(sel) sel.classList.remove('show');
+    absenState[memberId] = {status:'hadir', reason:''};
+  } else {
+    btn.classList.add('active'); hadirBtn.classList.remove('active');
+    if(sel) sel.classList.add('show');
+    absenState[memberId] = {status:'absen', reason: reason || sel?.value || 'Cuti'};
+  }
+  // Update counts on the fly
+  updateAbsenCounts();
+}
+
+function updateAbsenCounts() {
+  const rows = document.querySelectorAll('.absen-member-row');
+  let hadir=0, absen=0;
+  rows.forEach(row => {
+    const isAbsen = row.querySelector('.absen-btn.absen.active');
+    if(isAbsen) absen++; else hadir++;
+  });
+  document.getElementById('asHadir').textContent = hadir;
+  document.getElementById('asAbsen').textContent = absen;
+}
+
+async function saveAbsenData() {
+  const date = document.getElementById('absenDate').value;
+  const factory = document.getElementById('absenFactory').value;
+  const shift = document.getElementById('absenShift').value;
+  const filtered = members.filter(m=>m.factory===factory&&m.shift===shift&&m.status!=='inactive');
+  const existing = await getAbsenData(date, factory, shift);
+  // Merge in-memory state with UI
+  const result = {...existing};
+  filtered.forEach(m => {
+    const hadirBtn = document.querySelector(`#arow-${m.id} .absen-btn.hadir`);
+    const absenBtn = document.querySelector(`#arow-${m.id} .absen-btn.absen`);
+    const sel = document.getElementById('reason-'+m.id);
+    if(hadirBtn && absenBtn) {
+      const isAbsen = absenBtn.classList.contains('active');
+      result[m.id] = {status: isAbsen?'absen':'hadir', reason: isAbsen?(sel?.value||'Cuti'):''};
+    } else if(absenState[m.id]) {
+      result[m.id] = absenState[m.id];
+    }
+  });
+  await saveAbsenDataDB(date, factory, shift, result);
+  absenState = {};
+  showToast('Data absen disimpan!', 'success');
+  updateStats();
+  broadcastAbsen();
+}
+
+async function broadcastAbsen() {
+  const date = document.getElementById('absenDate').value;
+  const factory = document.getElementById('absenFactory').value;
+  const shift = document.getElementById('absenShift').value;
+  const absen = await getAbsenData(date, factory, shift);
+  const filtered = members.filter(m=>m.factory===factory&&m.shift===shift&&m.status!=='inactive');
+  // Build summary for henkatenadmin
+  const totalAbsen = Object.values(absen).filter(v=>v.status==='absen').length;
+  const sumKey = `henkaten_absent_summary_${date}_${factory}_${shift}`;
+  localStorage.setItem(sumKey, JSON.stringify({totalAbsen, factory, shift, date, updatedAt: new Date().toISOString()}));
+  // Build assignment-compatible data for tv1 & admin board
+  const assignKey = `henkaten_assign_${date}_${factory}_${shift}`;
+  let existing = {};
+  try { existing = JSON.parse(localStorage.getItem(assignKey)||'{}'); } catch(e){}
+  // Merge absen flags into assignment data
+  filtered.forEach(m => {
+    const rec = absen[m.id];
+    if(rec && rec.status==='absen') {
+      // Mark in any slot that has this member name
+      Object.keys(existing).forEach(slotKey => {
+        const slots = existing[slotKey];
+        if(Array.isArray(slots)) {
+          slots.forEach(slot => {
+            if(slot.memberName === m.name) { slot.status = 'absent'; slot.absentReason = rec.reason; }
+          });
+        }
+      });
+    }
+  });
+  localStorage.setItem(assignKey, JSON.stringify(existing));
+  localStorage.setItem('henkaten_last_update', Date.now().toString());
+  showToast('Data disinkronkan ke Board!', 'success');
+}
+
+// ========================
+// REPORT
+// ========================
+function changeReportDate(d) {
+  const dt = new Date(currentReportDate+'T00:00:00');
+  dt.setDate(dt.getDate()+d);
+  currentReportDate = dt.toISOString().split('T')[0];
+  renderReportDateLabel();
+  generateReport();
+}
+function renderReportDateLabel() {
+  document.getElementById('reportDateLabel').textContent = formatDate(currentReportDate);
+}
+async function generateReport() {
+  const container = document.getElementById('reportContent');
+  container.innerHTML = '';
+  const factories = ['Factory 2', 'Factory 3 & 4'];
+  const shifts = ['A', 'B'];
+  let hasData = false;
+  for(const factory of factories) {
+    for(const shift of shifts) {
+      const filtered = members.filter(m=>m.factory===factory&&m.shift===shift&&m.status!=='inactive');
+      if(!filtered.length) continue;
+      const absen = await getAbsenData(currentReportDate, factory, shift);
+      const hadirList = filtered.filter(m=>!absen[m.id]||absen[m.id].status==='hadir');
+      const absenList = filtered.filter(m=>absen[m.id]&&absen[m.id].status==='absen');
+      const pct = filtered.length ? Math.round(hadirList.length/filtered.length*100) : 0;
+      // Count per reason
+      const reasons = {};
+      absenList.forEach(m=>{ const r=absen[m.id].reason||'Unknown'; reasons[r]=(reasons[r]||0)+1; });
+      const reasonDots = ['Cuti','Sakit','Ijin','Mangkir','Tugas'];
+      const dotColors = {'Cuti':'#1F3C88','Sakit':'#f39c12','Ijin':'#e74c3c','Mangkir':'#8e44ad','Tugas':'#2ecc71'};
+      const reasonHTML = Object.entries(reasons).map(([r,c])=>`
+        <div class="absent-detail-item"><div class="adr-dot" style="background:${dotColors[r]||'#888'}"></div>${r}: <strong>${c} orang</strong></div>`).join('');
+      const absenMemberHTML = absenList.length ? absenList.map(m=>`
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f0f0f0">
+          <div style="width:32px;height:32px;border-radius:50%;overflow:hidden;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">${m.photo?`<img src="${m.photo}" style="width:100%;height:100%;object-fit:cover">`:' 👤'}</div>
+          <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.name}</div><div style="font-size:10px;color:#888">${m.role||'Operator'}</div></div>
+          <span style="background:${dotColors[absen[m.id].reason]||'#888'};color:#fff;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;flex-shrink:0">${absen[m.id].reason||'-'}</span>
+        </div>`).join('') : '<div style="text-align:center;padding:12px;color:#aaa;font-size:12px">✅ Semua hadir!</div>';
+      hasData = true;
+      container.innerHTML += `
+        <div class="report-card">
+          <div class="report-card-header">
+            <div class="rch-title">${factory} — Shift ${shift}</div>
+            <div style="font-size:11px;opacity:.8">${formatDate(currentReportDate)}</div>
+          </div>
+          <div class="report-card-body">
+            <div class="report-bar">
+              <div class="rbar-item"><div class="rbar-val" style="color:var(--navy)">${filtered.length}</div><div class="rbar-lbl">Total</div></div>
+              <div class="rbar-item"><div class="rbar-val" style="color:var(--green)">${hadirList.length}</div><div class="rbar-lbl">Hadir</div></div>
+              <div class="rbar-item"><div class="rbar-val" style="color:var(--red)">${absenList.length}</div><div class="rbar-lbl">Absen</div></div>
+            </div>
+            <div class="attendance-pct-bar"><div class="apb-fill" style="width:${pct}%"></div></div>
+            <div style="font-size:11px;color:#888;margin-bottom:8px">Kehadiran: <strong style="color:var(--green)">${pct}%</strong></div>
+            ${Object.keys(reasons).length ? `<div class="absent-detail" style="margin-bottom:10px">${reasonHTML}</div>` : ''}
+            <div class="section-title">Detail Ketidakhadiran</div>
+            ${absenMemberHTML}
+          </div>
+        </div>`;
+    }
+  }
+  if(!hasData) container.innerHTML = '<div class="empty-state"><div class="ei">📊</div><div class="et">Belum ada data member.<br>Import atau tambah member terlebih dahulu.</div></div>';
+  // Also update admin page attendance inputs
+  syncAttendanceToAdmin();
+}
+
+async function syncAttendanceToAdmin() {
+  // Sync today's absen counts to localStorage for henkatenadmin to read
+  const date = new Date().toISOString().split('T')[0];
+  for(const factory of ['Factory 2','Factory 3 & 4']) {
+    for(const shift of ['A','B']) {
+      const filtered = members.filter(m=>m.factory===factory&&m.shift===shift&&m.status!=='inactive');
+      if(!filtered.length) continue;
+      const absen = await getAbsenData(date, factory, shift);
+      const hadirCount = filtered.filter(m=>!absen[m.id]||absen[m.id].status==='hadir').length;
+      const absenList = filtered.filter(m=>absen[m.id]&&absen[m.id].status==='absen');
+      const cuti = absenList.filter(m=>absen[m.id].reason==='Cuti').length;
+      const sakit = absenList.filter(m=>absen[m.id].reason==='Sakit').length;
+      const ijin = absenList.filter(m=>absen[m.id].reason==='Ijin'||absen[m.id].reason==='Tugas'||absen[m.id].reason==='Mangkir').length;
+      const sumKey = `henkaten_absent_summary_${date}_${factory}_${shift}`;
+      localStorage.setItem(sumKey, JSON.stringify({totalAbsen:absenList.length, hadir:hadirCount, cuti, sakit, ijin, factory, shift, date, totalMember:filtered.length}));
+    }
+  }
+}
+
+async function exportReport() {
+  const wb = XLSX.utils.book_new();
+  for(const factory of ['Factory 2','Factory 3 & 4']) {
+    for(const shift of ['A','B']) {
+      const filtered = members.filter(m=>m.factory===factory&&m.shift===shift&&m.status!=='inactive');
+      if(!filtered.length) continue;
+      const absen = await getAbsenData(currentReportDate, factory, shift);
+      const rows = [['Nama','NIK','Jabatan','Factory','Shift','Status','Alasan'],
+        ...filtered.map(m=>[m.name,m.nik||'-',m.role||'Operator',factory,`Shift ${shift}`,
+          absen[m.id]?.status==='absen'?'Absen':'Hadir',
+          absen[m.id]?.status==='absen'?(absen[m.id].reason||'-'):'-'])];
+      const ws = XLSX.utils.aoa_to_sheet([
+        [`REKAP ABSEN — ${factory} Shift ${shift}`],[`Tanggal: ${currentReportDate}`],[`Total: ${filtered.length} | Hadir: ${filtered.filter(m=>!absen[m.id]||absen[m.id].status==='hadir').length} | Absen: ${filtered.filter(m=>absen[m.id]&&absen[m.id].status==='absen').length}`],[],
+        ...rows
+      ]);
+      XLSX.utils.book_append_sheet(wb, ws, `${factory.replace('Factory ','F').replace(' & ','')}_S${shift}`);
+    }
+  }
+  XLSX.writeFile(wb, `HENKATEN_Absen_${currentReportDate}.xlsx`);
+  showToast('Report diexport!','success');
+}
+
+// ========================
+// IMPORT EXCEL
+// ========================
+function handleDrop(e) {
+  e.preventDefault(); document.getElementById('importBox').classList.remove('drag');
+  const f = e.dataTransfer.files[0]; if(f) processExcelFile(f);
+}
+function handleExcelImport(input) {
+  const f = input.files[0]; if(!f) return;
+  processExcelFile(f);
+  input.value = '';
+}
+function processExcelFile(file) {
+  showLoading('Membaca file Excel...');
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(e.target.result, {type:'array'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
+      if(rows.length < 2) { showToast('File kosong atau format salah','error'); hideLoading(); return; }
+      // Detect header row
+      const headerRow = rows[0].map(h=>(h+'').toLowerCase().trim());
+      const nameIdx = headerRow.findIndex(h=>h.includes('nama'));
+      const factoryIdx = headerRow.findIndex(h=>h.includes('factory')||h.includes('pabrik'));
+      const shiftIdx = headerRow.findIndex(h=>h.includes('shift'));
+      const roleIdx = headerRow.findIndex(h=>h.includes('jabatan')||h.includes('role')||h.includes('posisi'));
+      const nikIdx = headerRow.findIndex(h=>h.includes('nik')||h.includes('id'));
+      if(nameIdx === -1) { showToast('Kolom "Nama" tidak ditemukan!','error'); hideLoading(); return; }
+      pendingImport = [];
+      for(let i=1;i<rows.length;i++) {
+        const row = rows[i];
+        const name = (row[nameIdx]+'').trim();
+        if(!name) continue;
+        const factory = factoryIdx>-1 ? normalizeFactory(row[factoryIdx]+'') : 'Factory 2';
+        const shift = shiftIdx>-1 ? normalizeShift(row[shiftIdx]+'') : 'A';
+        const role = roleIdx>-1 ? normalizeRole(row[roleIdx]+'') : 'Operator';
+        const nik = nikIdx>-1 ? (row[nikIdx]+'').trim() : '';
+        pendingImport.push({name, factory, shift, role, nik});
+      }
+      renderImportPreview();
+      hideLoading();
+    } catch(ex) { showToast('Error: '+ex.message,'error'); hideLoading(); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+function normalizeFactory(v) {
+  v = v.trim().toLowerCase();
+  if(v.includes('3')||v.includes('4')) return 'Factory 3 & 4';
+  return 'Factory 2';
+}
+function normalizeShift(v) {
+  v = v.trim().toUpperCase();
+  return (v==='B')?'B':'A';
+}
+function normalizeRole(v) {
+  v = v.trim();
+  const lower = v.toLowerCase();
+  if(lower.includes('spv')||lower.includes('supervisor')) return 'SPV';
+  if(lower.includes('gl')||lower.includes('group leader')) return 'GL';
+  if(lower.includes('tl')||lower.includes('team leader')) return 'TL';
+  if(lower.includes('ky')) return 'KY';
+  return 'Operator';
+}
+function renderImportPreview() {
+  if(!pendingImport.length) { document.getElementById('importPreviewArea').style.display='none'; return; }
+  document.getElementById('importCount').textContent = pendingImport.length;
+  document.getElementById('importPreviewArea').style.display = 'block';
+  const preview = document.getElementById('importPreview');
+  preview.innerHTML = `<table>
+    <thead><tr><th>#</th><th>Nama</th><th>Factory</th><th>Shift</th><th>Jabatan</th><th>NIK</th></tr></thead>
+    <tbody>${pendingImport.slice(0,50).map((m,i)=>`<tr><td>${i+1}</td><td>${m.name}</td><td>${m.factory}</td><td>${m.shift}</td><td>${m.role}</td><td>${m.nik||'-'}</td></tr>`).join('')}
+    ${pendingImport.length>50?`<tr><td colspan="6" style="text-align:center;color:#888">... dan ${pendingImport.length-50} member lainnya</td></tr>`:''}
+    </tbody></table>`;
+  showToast(`${pendingImport.length} member siap diimport`,'info');
+}
+async function confirmImport() {
+  if(!pendingImport.length) return;
+  const replace = confirm(`Import ${pendingImport.length} member?\n\nOK = Tambahkan ke data yang ada\nCancel = Ganti semua data (hapus yang lama)`);
+  showLoading(`Mengimport ${pendingImport.length} member...`);
+  if(!replace) members = [];
+  const existing = members.map(m=>m.name.toLowerCase());
+  let added=0, skipped=0;
+  pendingImport.forEach(m => {
+    if(!replace && existing.includes(m.name.toLowerCase())) { skipped++; return; }
+    members.push({...m, id:genId(), photo:null, status:'active', createdAt:new Date().toISOString()});
+    added++;
+  });
+  await saveMembers();
+  pendingImport = [];
+  clearImport();
+  hideLoading();
+  renderMembers(); updateStats();
+  showToast(`${added} member diimport${skipped?`, ${skipped} dilewati`:''}!`,'success');
+  localStorage.setItem('henkaten_last_update', Date.now().toString());
+}
+function clearImport() {
+  pendingImport = [];
+  document.getElementById('importPreviewArea').style.display = 'none';
+  document.getElementById('importPreview').innerHTML = '';
+}
+
+// ========================
+// EXPORT MEMBERS
+// ========================
+async function exportMembers() {
+  if(!members.length) { showToast('Belum ada data member','error'); return; }
+  const rows = [['Nama','NIK','Jabatan','Factory','Shift','Status'],
+    ...members.map(m=>[m.name,m.nik||'',m.role||'Operator',m.factory,m.shift,m.status||'active'])];
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet([['DAFTAR MEMBER HENKATEN BOARD'],[`Total: ${members.length}`],[],  ...rows]);
+  XLSX.utils.book_append_sheet(wb,ws,'Members');
+  XLSX.writeFile(wb,`HENKATEN_Members_${new Date().toISOString().split('T')[0]}.xlsx`);
+  showToast('Data member diexport!','success');
+}
+async function clearAllMembers() {
+  if(!confirm('⚠️ HAPUS SEMUA DATA MEMBER?\nTindakan ini tidak bisa dibatalkan!')) return;
+  if(!confirm('Yakin? Semua data member akan hilang permanen.')) return;
+  members = [];
+  await saveMembers();
+  renderMembers(); updateStats();
+  showToast('Semua member dihapus','info');
+}
+function downloadTemplate() {
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet([
+    ['TEMPLATE IMPORT MEMBER HENKATEN'],
+    ['Petunjuk: Hapus baris ini dan baris di atas, lalu isi data member'],
+    [],
+    ['Nama','NIK','Jabatan','Factory','Shift'],
+    ['Contoh: Ahmad Rifki','12345','Operator','Factory 2','A'],
+    ['Contoh: Riki Suhendi','67890','TL','Factory 2','B'],
+    ['Contoh: Yayan','11111','GL','Factory 3 & 4','A'],
+  ]);
+  XLSX.utils.book_append_sheet(wb,ws,'Template');
+  XLSX.writeFile(wb,'HENKATEN_Template_Import.xlsx');
+  showToast('Template didownload!','success');
+}
+
+// ========================
+// INIT
+// ========================
+async function init() {
+  showLoading('Memuat data member...');
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('absenDate').value = today;
+  currentReportDate = today;
+  await loadMembers();
+  renderMembers();
+  updateStats();
+  renderReportDateLabel();
+  hideLoading();
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
